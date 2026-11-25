@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
+import iss_tls  # корень Минцифры только для iss.moex.com
 import pandas as pd
 from moex_data import MIN_FREE_APPEND_GB, check_disk, last_begin
 
@@ -35,7 +36,7 @@ COLS = ["open", "close", "high", "low", "value", "volume", "begin", "end"]
 def fetch(ticker: str, since: pd.Timestamp) -> pd.DataFrame:
     rows, start = [], 0
     while True:
-        with urllib.request.urlopen(URL.format(t=ticker, d=since.strftime("%Y-%m-%d"), s=start), timeout=30) as r:
+        with urllib.request.urlopen(URL.format(t=ticker, d=since.strftime("%Y-%m-%d"), s=start), timeout=30, context=iss_tls.CONTEXT) as r:
             data = json.load(r)["candles"]["data"]
         if not data:
             break

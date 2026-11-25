@@ -35,6 +35,7 @@ import urllib.request
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
+import iss_tls  # корень Минцифры только для iss.moex.com
 import numpy as np
 import pandas as pd
 
@@ -55,7 +56,7 @@ def get(url: str, tries: int = 4) -> dict:
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "forexmodel-trades/1.0"})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60, context=iss_tls.CONTEXT) as r:
                 return json.loads(r.read())
         except Exception:  # noqa: BLE001
             if k == tries - 1:

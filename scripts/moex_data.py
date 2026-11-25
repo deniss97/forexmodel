@@ -38,6 +38,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlencode
 
+import iss_tls  # корень Минцифры только для iss.moex.com
 import numpy as np
 import pandas as pd
 
@@ -73,7 +74,7 @@ def get_json(path: str, retries: int = 4, **params) -> dict:
     url = f"{ISS}/{path}.json?{urlencode(params)}"
     for k in range(retries):
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
+            with urllib.request.urlopen(url, timeout=30, context=iss_tls.CONTEXT) as r:
                 if "json" not in r.headers.get("Content-Type", ""):
                     raise PermissionError(f"ISS ответил не данными (нужна подписка?): {url}")
                 return json.load(r)
