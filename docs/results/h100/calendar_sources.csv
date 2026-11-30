@@ -1,0 +1,15 @@
+источник,адрес,код ответа,байт,открывается,примечание
+"ForexFactory (неделя, JSON)",https://nfs.faireconomy.media/ff_calendar_thisweek.json,200,10192,да,
+ForexFactory (прошлая неделя),https://nfs.faireconomy.media/ff_calendar_lastweek.json,404,548,нет,
+ForexFactory (месяц),https://nfs.faireconomy.media/ff_calendar_thismonth.json,404,548,нет,
+"ForexFactory (сайт, история)",https://www.forexfactory.com/calendar?week=jun10.2024,403,5665,нет,
+investing.com (история),https://ru.investing.com/economic-calendar/,000,0,нет,
+FRED (значения показателя),https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL,000,0,нет,
+ALFRED (даты выхода),https://alfred.stlouisfed.org/release/downloaddates?rid=10,000,0,нет,
+ЦБ РФ (пресс-релизы),https://www.cbr.ru/press/,000,0,нет,
+Росстат,https://rosstat.gov.ru/,200,817262,да,без проверки сертификата
+MOEX ISS (торговый календарь),https://iss.moex.com/iss/index.json,200,123614,да,без проверки сертификата
+"EIA (нефть, недельный отчёт)",https://ir.eia.gov/wpsr/overview.pdf,200,46769,да,
+"GDELT (архив, 15 минут)",http://data.gdeltproject.org/gdeltv2/20240613103000.gkg.csv.zip,200,6379370,да,
+t.me/s/markettwits (история канала),https://t.me/s/markettwits,200,106335,да,
+t.me/s/rbc_news (история канала),https://t.me/s/rbc_news,200,143853,да,
