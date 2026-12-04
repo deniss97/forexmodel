@@ -1,0 +1,399 @@
+<title>{{TITLE}} — LKOH и Сбер</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Раскладка: панель управления над часовым графиком месяца, на свечах — сделки правила «пробой уровня + отступ»,
+   ниже — сводка бумаги, таблица сделок месяца и «как читать». Палитра — как на странице объёма по уровням (H84):
+   синий — плюс, красный — минус, серый — уровень и служебные линии. */
+:root {
+  --paper: #f6f4ef; --panel: #fffefb; --ink: #15233b; --ink2: #4a5568; --ink3: #7a8391; --rule: #e2ddd2; --grid: #ebe7de;
+  --win: #2a78d6; --lose: #e34948; --lvl: #8a8575; --warn: #c88a1e; --focus: #2a78d6;
+  --f-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14171c; --panel: #1b1f26; --ink: #eceae4; --ink2: #b9bcc4; --ink3: #8b909a; --rule: #2e333c; --grid: #262b33;
+    --win: #3987e5; --lose: #e66767; --lvl: #9a9480; --warn: #d7a33f; --focus: #3987e5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14171c; --panel: #1b1f26; --ink: #eceae4; --ink2: #b9bcc4; --ink3: #8b909a; --rule: #2e333c; --grid: #262b33;
+  --win: #3987e5; --lose: #e66767; --lvl: #9a9480; --warn: #d7a33f; --focus: #3987e5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: grid; gap: 4px; }
+.eyebrow { font: 600 12px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+h1 { font: 800 clamp(24px, 3.4vw, 34px)/1.1 var(--f-display); letter-spacing: -.015em; margin: 0; text-wrap: balance; }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 74ch; }
+h2 { font: 700 18px/1.25 var(--f-display); margin: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 8px; }
+.ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ctl > .lbl { font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+select, button { font: 500 14px var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; }
+select { padding: 6px 8px; max-width: 100%; }
+button { padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--ink3); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 6px 11px; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2); cursor: pointer; }
+.chk input { accent-color: var(--ink); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.sw.win { background: var(--win); } .sw.lose { background: var(--lose); }
+.sw.lvl { width: 16px; height: 0; border-top: 1.5px dashed var(--lvl); border-radius: 0; }
+.sw.brk { width: 12px; height: 12px; border-radius: 50%; background: transparent; border: 1.5px solid var(--ink3); }
+.sw.back { width: 13px; height: 13px; border-radius: 50%; background: transparent; border: 1.5px solid var(--warn); }
+.chartbox { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 6px 4px; min-width: 0; }
+#chart { width: 100%; height: clamp(440px, 68vh, 760px); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.stat .k { font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+.stat .v { font: 500 18px var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat .s { font-size: 13px; color: var(--ink2); }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+.tw { overflow-x: auto; max-height: 460px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3);
+  border-bottom: 1px solid var(--ink3); padding: 6px 10px 6px 0; white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+td { border-bottom: 1px solid var(--rule); padding: 6px 10px 6px 0; vertical-align: top; }
+td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.win { color: var(--win); } td.lose { color: var(--lose); }
+tr.hl td { background: color-mix(in srgb, var(--focus) 12%, transparent); }
+.tag { display: inline-block; font: 600 11.5px var(--f-body); letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--ink2); }
+.tag.back { border-color: var(--warn); color: var(--warn); }
+.how { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink2); }
+.how b { color: var(--ink); font-weight: 600; }
+.note { font-size: 13px; color: var(--ink3); }
+.msg { padding: 40px 10px; text-align: center; color: var(--ink2); }
+@media (max-width: 560px) { .controls { gap: 10px 14px; } #chart { height: 520px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<!--BODY-->
+<div class="wrap">
+  <header>
+    <div class="eyebrow">{{EYEBROW}}</div>
+    <h1 id="h1">{{TITLE}}</h1>
+    <p class="lead" id="lead">{{LEAD}}</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Настройки графика">
+    <div class="ctl">
+      <span class="lbl">Бумага</span>
+      <div class="seg" id="tk" role="group" aria-label="Бумага"></div>
+    </div>
+    <div class="ctl">
+      <span class="lbl" id="mo-lbl">Месяц</span>
+      <button type="button" id="prev" aria-label="Предыдущий месяц">←</button>
+      <select id="month" aria-labelledby="mo-lbl"></select>
+      <button type="button" id="next" aria-label="Следующий месяц">→</button>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Сделки</span>
+      <label class="chk"><input type="checkbox" id="long" checked> лонг</label>
+      <label class="chk"><input type="checkbox" id="short" checked> шорт</label>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Ещё</span>
+      <label class="chk"><input type="checkbox" id="levels"> уровни дня</label>
+      <label class="chk"><input type="checkbox" id="base"> {{BASE_LABEL}}</label>
+    </div>
+  </div>
+
+  <div class="legend" aria-label="Обозначения">
+    <span><i class="sw win"></i>сделка в плюсе</span>
+    <span><i class="sw lose"></i>сделка в минусе</span>
+    <span>▲ вход в лонг · ▼ вход в шорт · ✕ выход</span>
+    <span><i class="sw brk"></i>час пробоя уровня</span>
+    <span><i class="sw lvl"></i>пробитый уровень</span>
+    <span><i class="sw back"></i>{{BACK_LABEL}}</span>
+  </div>
+
+  <div class="chartbox"><div id="chart" role="img" aria-label="Часовые свечи месяца со сделками правила"><p class="msg">Загружаю график…</p></div></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="cols">
+    <section class="card" aria-labelledby="tr-h">
+      <h2 id="tr-h">Сделки на графике</h2>
+      <div class="tw"><table id="trades"><thead><tr><th>вход</th><th>сторона</th><th>уровень</th><th>цена входа</th>
+        <th>выход</th><th>итог</th><th>часов</th><th>как закрылась</th></tr></thead><tbody></tbody></table></div>
+      <p class="note" id="tr-note"></p>
+    </section>
+    <section class="card" aria-labelledby="how-h">
+      <h2 id="how-h">Как читать</h2>
+      <ul class="how">
+{{HOW}}
+      </ul>
+      <p class="note" id="src"></p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Итог по бумагам и полугодиям</h2>
+    <div class="tw"><table id="summary"><thead><tr><th>набор</th><th>сделок</th><th>итог, %</th><th>PF</th>
+      <th>в плюсе</th><th>ложных пробоев</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="sum-note"></p>
+  </section>
+</div>
+
+<script id="h98-data" type="application/json">/*DATA*/</script>
+<!--PLOTLY-->
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const NBSP = " ";
+  const fmtPx = (v) => v.toLocaleString("ru-RU", { maximumFractionDigits: 2 }).replace(/\s/g, NBSP);
+  const fmtPct = (v, d = 1) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d).replace(".", ",") + "%";
+  const fmtNum = (v, d = 2) => (v === null || !isFinite(v)) ? "—" : v.toFixed(d).replace(".", ",");
+  const DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  const MON = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  const MONS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+
+  let DATA;
+  try { DATA = JSON.parse($("#h98-data").textContent); } catch (e) { DATA = null; }
+  if (!DATA || !DATA.inst) { $("#chart").innerHTML = '<p class="msg">Нет данных для графика.</p>'; return; }
+  const TKS = Object.keys(DATA.inst);
+  const L = Object.assign({ back: "Ложные пробои", base: "Без отступа", tag_back: "ложный пробой",
+                            tag_base: "без отступа", col_back: "ложных пробоев" }, DATA.meta.labels || {});
+  const state = { tk: TKS[0], mi: 0, long: true, short: true, levels: false, base: false };
+
+  // ---------- панель управления ----------
+  const segTk = $("#tk");
+  TKS.forEach((tk) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.v = tk; b.textContent = DATA.inst[tk].name;
+    b.setAttribute("aria-pressed", String(tk === state.tk));
+    segTk.append(b);
+  });
+  segTk.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.tk = b.dataset.v; state.mi = lastWithTrades(state.tk);
+    [...segTk.children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === state.tk)));
+    fillMonths(); draw();
+  });
+  const sel = $("#month");
+  function fillMonths() {
+    const W = DATA.inst[state.tk].windows;
+    sel.innerHTML = "";
+    W.forEach((w, k) => {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = w.label + (w.n ? ` · сделок ${w.n}` : " · без сделок");
+      sel.append(o);
+    });
+    sel.value = String(state.mi);
+  }
+  function lastWithTrades(tk) {                                    // месяц с наибольшим числом сделок (при равенстве — поздний)
+    const W = DATA.inst[tk].windows;
+    let best = W.length - 1, n = -1;
+    W.forEach((w, k) => { if (w.n >= n) { n = w.n; best = k; } });
+    return best;
+  }
+  sel.addEventListener("change", () => { state.mi = +sel.value; draw(); });
+  $("#prev").addEventListener("click", () => { state.mi = Math.max(0, state.mi - 1); sel.value = String(state.mi); draw(); });
+  $("#next").addEventListener("click", () => {
+    state.mi = Math.min(DATA.inst[state.tk].windows.length - 1, state.mi + 1); sel.value = String(state.mi); draw();
+  });
+  for (const id of ["long", "short", "levels", "base"]) {
+    $("#" + id).addEventListener("change", (e) => { state[id] = e.target.checked; draw(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowLeft") $("#prev").click();
+    if (e.key === "ArrowRight") $("#next").click();
+  });
+
+  function tokens() {
+    const cs = getComputedStyle(document.documentElement);
+    const g = (n) => cs.getPropertyValue(n).trim();
+    return { paper: g("--panel"), ink: g("--ink"), ink2: g("--ink2"), ink3: g("--ink3"), rule: g("--rule"),
+             grid: g("--grid"), win: g("--win"), lose: g("--lose"), lvl: g("--lvl"), warn: g("--warn") };
+  }
+
+  const when = (iso) => {
+    const d = new Date(iso);
+    return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, "0")}:00`;
+  };
+  const shortWhen = (iso) => { const d = new Date(iso); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getFullYear()).slice(2)} ${String(d.getHours()).padStart(2, "0")}:00`; };
+
+  // ---------- график ----------
+  let plotted = false;
+  function draw() {
+    const I = DATA.inst[state.tk], T = tokens();
+    const w = I.windows[state.mi];
+    const C = I.candles.slice(w.i0, w.i1 + 1);
+    const base = (k) => k - w.i0;                                  // индекс свечи окна
+    const inWin = (k) => k >= w.i0 && k <= w.i1;
+    const trades = I.trades.filter((t) => (t.dist === "0.5%" || (state.base && t.dist === "base"))
+      && inWin(t.e) && ((t.side > 0 && state.long) || (t.side < 0 && state.short)));
+    const x = C.map((_, k) => k);
+    const starts = [];                                             // первый час каждого дня
+    C.forEach((c, k) => { if (k === 0 || c[0].slice(0, 10) !== C[k - 1][0].slice(0, 10)) starts.push(k); });
+    const every = Math.ceil(starts.length / 14) || 1;              // не больше 14 подписей на оси
+    const tickv = [], tickt = [];
+    starts.forEach((k, j) => {
+      if (j % every) return;
+      const d = new Date(C[k][0]); tickv.push(k); tickt.push(`${d.getDate()} ${MONS[d.getMonth()]}`);
+    });
+    const traces = [{
+      type: "candlestick", x, open: C.map((c) => c[1]), high: C.map((c) => c[2]), low: C.map((c) => c[3]), close: C.map((c) => c[4]),
+      name: "цена", showlegend: false, whiskerwidth: 0, hoverinfo: "text",
+      increasing: { line: { color: T.ink3, width: 1 }, fillcolor: T.paper },
+      decreasing: { line: { color: T.ink2, width: 1 }, fillcolor: T.ink2 },
+      text: C.map((c, k) => `${when(c[0])}<br>открытие ${fmtPx(c[1])} · закрытие ${fmtPx(c[4])}<br>макс ${fmtPx(c[2])} · мин ${fmtPx(c[3])}`),
+    }];
+    const shapes = [], ann = [];
+    if (state.levels) {                                            // уровни дня — тонкие серые отрезки
+      const seen = new Set();
+      for (const [day, lv] of Object.entries(I.levels)) {
+        const span = I.days[day];
+        if (!span || span[1] < w.i0 || span[0] > w.i1) continue;
+        const a = Math.max(base(span[0]), 0), b = Math.min(base(span[1]), C.length - 1);
+        for (const p of lv) {
+          const key = `${a}:${p}`; if (seen.has(key)) continue; seen.add(key);
+          shapes.push({ type: "line", x0: a - 0.5, x1: b + 0.5, y0: p, y1: p, layer: "below",
+                        line: { color: T.rule, width: 1 } });
+        }
+      }
+    }
+    const marks = { inW: [], inL: [], outW: [], outL: [], back: [] };
+    for (const t of trades) {
+      const dashed = t.dist === "base";
+      const col = t.pnl >= 0 ? T.win : T.lose;
+      const a = base(Math.max(t.brk, w.i0)), e = base(t.e), z = base(Math.min(t.x, w.i1));
+      shapes.push({ type: "line", x0: a - 0.4, x1: z + 0.4, y0: t.level, y1: t.level, layer: "below",
+                    line: { color: T.lvl, width: 1, dash: "dash" } });
+      shapes.push({ type: "line", x0: e, x1: z, y0: t.ep, y1: t.xp,
+                    line: { color: col, width: dashed ? 1 : 1.6, dash: dashed ? "dot" : "solid" }, opacity: dashed ? 0.5 : 0.75 });
+      if (t.back) marks.back.push({ x: e, y: t.ep });
+      const bucket = t.pnl >= 0 ? "W" : "L";
+      marks["in" + bucket].push({ x: e, y: t.ep, t, dashed });
+      marks["out" + bucket].push({ x: z, y: t.xp, t, dashed });
+      if (a >= 0 && a < C.length) ann.push({ x: a, y: t.level, mode: "markers" });
+    }
+    const mk = (arr, which, bucket) => ({
+      type: "scatter", mode: "markers", x: arr.map((m) => m.x), y: arr.map((m) => m.y),
+      marker: { symbol: arr.map((m) => which === "in" ? (m.t.side > 0 ? "triangle-up" : "triangle-down") : "x"),
+                size: which === "in" ? 11 : 9, color: bucket === "W" ? T.win : T.lose,
+                opacity: arr.map((m) => m.dashed ? 0.45 : 1), line: { width: 0 } },
+      name: which === "in" ? "вход" : "выход", showlegend: false, hoverinfo: "text",
+      text: arr.map((m) => {
+        const t = m.t;
+        return `${t.side > 0 ? "лонг" : "шорт"}${t.dist === "base" ? " (вход сразу на пробое)" : ""}<br>`
+          + `уровень ${fmtPx(t.level)}<br>вход ${shortWhen(t.edt)} по ${fmtPx(t.ep)}<br>`
+          + `выход ${shortWhen(t.xdt)} по ${fmtPx(t.xp)} (${t.reason})<br>итог ${fmtPct(t.pnl, 2)}`
+          + (t.back ? `<br>цена вернулась за уровень через ${t.backh} ч` : "");
+      }),
+    });
+    if (marks.inW.length) traces.push(mk(marks.inW, "in", "W"));
+    if (marks.inL.length) traces.push(mk(marks.inL, "in", "L"));
+    if (marks.outW.length) traces.push(mk(marks.outW, "out", "W"));
+    if (marks.outL.length) traces.push(mk(marks.outL, "out", "L"));
+    if (ann.length) traces.push({
+      type: "scatter", mode: "markers", x: ann.map((a) => a.x), y: ann.map((a) => a.y),
+      marker: { symbol: "circle-open", size: 9, color: T.ink3, line: { width: 1.4 } },
+      name: "пробой", showlegend: false, hoverinfo: "skip",
+    });
+    if (marks.back.length) traces.push({                           // вход, который кончился возвратом за уровень
+      type: "scatter", mode: "markers", x: marks.back.map((m) => m.x), y: marks.back.map((m) => m.y),
+      marker: { symbol: "circle-open", size: 18, color: T.warn, line: { width: 1.6 } },
+      name: "возврат", showlegend: false, hoverinfo: "skip",
+    });
+
+    const pnl = trades.filter((t) => t.dist === "0.5%").reduce((s, t) => s + t.pnl, 0);
+    const layout = {
+      margin: { l: 56, r: 14, t: 34, b: 42 }, paper_bgcolor: T.paper, plot_bgcolor: T.paper,
+      font: { family: "IBM Plex Sans, Segoe UI, sans-serif", size: 12, color: T.ink2 },
+      title: { text: `${DATA.inst[state.tk].name} · ${w.label} · сделок ${trades.filter((t) => t.dist === "0.5%").length}, итог ${fmtPct(pnl)}`,
+               font: { size: 14, color: T.ink }, x: 0, xanchor: "left" },
+      xaxis: { tickvals: tickv, ticktext: tickt, showgrid: true, gridcolor: T.grid, zeroline: false,
+               rangeslider: { visible: false }, range: [-1, C.length], fixedrange: false },
+      yaxis: { title: { text: "цена, ₽", font: { size: 11 } }, showgrid: true, gridcolor: T.grid, zeroline: false,
+               side: "left", tickformat: ",.4~f" },
+      shapes, hovermode: "closest", dragmode: "pan", showlegend: false,
+    };
+    const cfg = { displayModeBar: true, responsive: true, scrollZoom: true, displaylogo: false, locale: "ru",
+                  modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines"] };
+    if (plotted) Plotly.react("chart", traces, layout, cfg);
+    else { Plotly.newPlot("chart", traces, layout, cfg); plotted = true; }
+    fillStats(trades);
+    fillTable(trades);
+  }
+
+  function pf(arr) {
+    const g = arr.filter((t) => t.pnl > 0).reduce((s, t) => s + t.pnl, 0);
+    const l = -arr.filter((t) => t.pnl < 0).reduce((s, t) => s + t.pnl, 0);
+    return l > 0 ? g / l : NaN;
+  }
+
+  function fillStats(trades) {
+    const I = DATA.inst[state.tk], s = I.stats;
+    const main = trades.filter((t) => t.dist === "0.5%");
+    const box = $("#stats");
+    const cards = [
+      ["Месяц", `сделок ${main.length}`, main.length ? `итог ${fmtPct(main.reduce((a, t) => a + t.pnl, 0))}` : "нет сделок"],
+      ["Вся история", `сделок ${s.n}`, `итог ${fmtPct(s.pnl)} · PF ${fmtNum(s.pf)}`],
+      ["Лонг", `итог ${fmtPct(s.long_pnl)}`, `сделок ${s.long_n} · PF ${fmtNum(s.long_pf)}`],
+      ["Шорт", `итог ${fmtPct(s.short_pnl)}`, `сделок ${s.short_n} · PF ${fmtNum(s.short_pf)}`],
+      [L.back, `${Math.round(s.back * 100)}% сделок`, `их итог ${fmtPct(s.back_pnl)}`],
+      [L.base, `итог ${fmtPct(s.base_pnl)}`, `сделок ${s.base_n} · PF ${fmtNum(s.base_pf)}`],
+    ];
+    box.innerHTML = cards.map(([k, v, sub]) => `<div class="stat"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`).join("");
+  }
+
+  function fillTable(trades) {
+    const tb = $("#trades tbody");
+    const rows = trades.slice().sort((a, b) => a.e - b.e);
+    tb.innerHTML = rows.map((t) => `<tr${t.back ? ' class="hl"' : ""}>`
+      + `<td class="n">${shortWhen(t.edt)}</td>`
+      + `<td>${t.side > 0 ? "лонг" : "шорт"}${t.dist === "base" ? ` <span class="tag">${L.tag_base}</span>` : ""}`
+      + `${t.back ? ` <span class="tag back">${L.tag_back}</span>` : ""}</td>`
+      + `<td class="n">${fmtPx(t.level)}</td><td class="n">${fmtPx(t.ep)}</td><td class="n">${fmtPx(t.xp)}</td>`
+      + `<td class="n ${t.pnl >= 0 ? "win" : "lose"}">${fmtPct(t.pnl, 2)}</td>`
+      + `<td class="n">${t.h}</td><td>${t.reason}</td></tr>`).join("")
+      || '<tr><td colspan="8">В этом месяце правило не входило.</td></tr>';
+    const main = rows.filter((t) => t.dist === "0.5%");
+    $("#tr-note").textContent = main.length
+      ? `Сделок в окне: ${main.length}; из них «${L.tag_back}» — ${main.filter((t) => t.back).length}. `
+        + `Окно шире месяца, если сделка закрылась уже в следующем месяце.`
+      : "Выберите другой месяц стрелками ← → или списком.";
+  }
+
+  // ---------- сводка по полугодиям ----------
+  function fillSummary() {
+    const tb = $("#summary tbody");
+    const rows = [];
+    for (const tk of TKS) {
+      const I = DATA.inst[tk];
+      rows.push({ name: `${I.name} — всё`, ...I.stats });
+      for (const h of I.halves) rows.push({ name: `${I.name} — ${h.label}`, n: h.n, pnl: h.pnl, pf: h.pf, win: h.win, back: h.back });
+    }
+    tb.innerHTML = rows.map((r) => `<tr><td>${r.name}</td><td class="n">${r.n}</td>`
+      + `<td class="n ${r.pnl >= 0 ? "win" : "lose"}">${fmtPct(r.pnl)}</td><td class="n">${fmtNum(r.pf)}</td>`
+      + `<td class="n">${Math.round((r.win || 0) * 100)}%</td><td class="n">${Math.round((r.back || 0) * 100)}%</td></tr>`).join("");
+    $("#sum-note").textContent = DATA.meta.summary_note || "";
+  }
+
+  $("#src").textContent = DATA.meta.source || "";
+  $("#summary thead th:last-child").textContent = L.col_back;
+  $("#lead").insertAdjacentHTML("afterend", "");
+  state.mi = lastWithTrades(state.tk);
+  fillMonths();
+  fillSummary();
+  draw();
+  window.addEventListener("resize", () => { if (plotted) Plotly.Plots.resize("chart"); });
+})();
+</script>

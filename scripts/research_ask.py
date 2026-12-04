@@ -169,10 +169,11 @@ def deliver(rels: list[str], send_file, say, name: str | None = None) -> None:
 
 def result_paths(code: str) -> list[str]:
     """Всё по гипотезе для архива с результатом: отчёт и папки docs/results/<код>*, скрипты scripts/<код>*.py."""
-    c = code.lower()
-    out = [p for p in sorted((ROOT / "docs" / "results").glob(f"{c}*")) if p.name == c or p.name[len(c):len(c) + 1] in "._"]
-    out += [p for p in sorted((ROOT / "scripts").glob(f"{c}*.py")) if p.stem == c or p.stem[len(c):len(c) + 1] == "_"]
-    return [p.relative_to(ROOT).as_posix() for p in out]
+    out = []
+    for c in dict.fromkeys([code.lower(), code.lower().replace(".", "_")]):   # итерации: H96.3 → файлы h96_3*
+        out += [p for p in sorted((ROOT / "docs" / "results").glob(f"{c}*")) if p.name == c or p.name[len(c):len(c) + 1] in "._"]
+        out += [p for p in sorted((ROOT / "scripts").glob(f"{c}*.py")) if p.stem == c or p.stem[len(c):len(c) + 1] == "_"]
+    return [p.relative_to(ROOT).as_posix() for p in dict.fromkeys(out)]
 
 
 def split_answer(answer: str) -> tuple[str, list[str]]:
