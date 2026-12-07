@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отчёт № 10 · 01.12–07.12.2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+:root { --ink: #15233b; --ink2: #4a5568; --muted: #7a8391; --line: #e2ddd2; --paper: #f6f4ef;
+  --blue: #2459b3; --blue-soft: #e6edf8; --orange: #a9521a; --green: #1e7a4f; --green-soft: #e3f2ea; --red: #b3261e; --red-soft: #fbe9e7; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 19px/1.45 "IBM Plex Sans", "DejaVu Sans", sans-serif; color: var(--ink); background: var(--paper); }
+.slide { width: 1280px; height: 720px; padding: 50px 64px 40px; position: relative; overflow: hidden; break-after: page; background: var(--paper); display: flex; flex-direction: column; }
+.slide:last-child { break-after: auto; }
+h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -0.015em; margin: 0; }
+h2 { font-size: 36px; font-weight: 800; line-height: 1.12; margin-bottom: 8px; }
+.kicker { font: 600 13px "IBM Plex Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.lead { font-size: 20px; color: var(--ink2); margin: 0 0 14px; max-width: 1120px; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 16px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+img.chart { width: 100%; border-radius: 6px; }
+code { font-family: "JetBrains Mono", monospace; font-size: .85em; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+b { font-weight: 600; }
+ul { margin: 0; padding-left: 22px; } li { margin: 0 0 7px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.note { font-size: 17px; color: var(--ink2); }
+.cover { background: var(--ink); color: #fff; padding: 70px 80px; }
+.cover::after { content: ""; position: absolute; right: -160px; top: -160px; width: 620px; height: 620px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(36,89,179,.6), rgba(36,89,179,0) 70%); }
+.cover .kicker { color: #f0b48a; }
+.cover h1 { font-size: 62px; font-weight: 800; line-height: 1.04; margin: 22px 0 22px; max-width: 980px; position: relative; z-index: 1; }
+.cover .sub { font-size: 23px; color: #c9d3e3; max-width: 940px; position: relative; z-index: 1; }
+.cover .meta { margin-top: auto; display: flex; gap: 14px; position: relative; z-index: 1; }
+.pill { border: 1px solid rgba(255,255,255,.3); border-radius: 30px; padding: 7px 18px; font-size: 16px; color: #e8edf5; }
+.bs { display: grid; grid-template-columns: 210px 1fr 1fr; border-top: 2px solid var(--ink); }
+.bs > div { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.bs .h { font: 600 13px "IBM Plex Sans"; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 10px; }
+.bs .k { font-weight: 600; }
+.bs.tight > div { padding: 8px 16px 8px 0; font-size: 17px; }
+.bs .now { color: var(--ink); } .bs .was { color: var(--ink2); }
+.tag { display: inline-block; font: 600 13px "IBM Plex Sans"; border-radius: 4px; padding: 1px 7px; margin-right: 6px; }
+.tag.g { background: var(--green-soft); color: var(--green); } .tag.r { background: var(--red-soft); color: var(--red); } .tag.b { background: var(--blue-soft); color: var(--blue); }
+table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+th { text-align: left; font: 600 12.5px "IBM Plex Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 6px 12px 6px 0; }
+td { border-bottom: 1px solid var(--line); padding: 7px 12px 7px 0; vertical-align: top; }
+td.d { white-space: nowrap; font-weight: 600; width: 78px; }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; font-size: 17.5px; }
+.box.r { border-left: 5px solid var(--red); } .box.g { border-left: 5px solid var(--green); } .box.b { border-left: 5px solid var(--blue); }
+.big { font: 800 44px "Manrope"; line-height: 1; margin-bottom: 6px; }
+.big.r { color: var(--red); } .big.g { color: var(--green); } .big.b { color: var(--blue); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; }
+.grid2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 10px; }
+table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
+</style>
+</head><body>
+<section class="slide cover">
+  <div class="kicker">forexmodel · еженедельный отчёт № 10</div>
+  <h1>Покупка после обвала: работает, но не в 2026 году, и не на новостях</h1>
+  <div class="sub">01.12 – 07.12.2026. Окончательная проверка H96 на данных до сегодняшнего дня, Тимур согласен с уровнями кода в 92% (H99), два источника сделок для следования, первый признак из новых данных, который работает на двух стратегиях.</div>
+  <div class="meta"><span class="pill">01.12 – 07.12.2026</span><span class="pill">счёт 15 000 ₽ · S42 · auto</span><span class="pill">план недели 07.12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">итог недели</div>
+  <h2>Было → стало</h2>
+  <div class="bs tight">
+    <div class="h"></div><div class="h">было 30.11</div><div class="h">стало 07.12</div>
+    <div class="k">H96 обвал</div><div class="was">H96.2 — да (PF 1.39 на 2024–2026)</div><div class="now"><span class="tag b">смешанно</span>2024–2025 держится (PF 1.43), <b>2026 — PF 1.07</b>, с мая по сентябрь минус; после 20.11 сигналов нет</div>
+    <div class="k">Новости</div><div class="was">новость есть у 26% резких ходов (H100)</div><div class="now"><span class="tag g">признак</span>обвал на новости о бумаге не отскакивает (PF 1.05–1.10); то же у S42 — входы сразу после новости хуже в обоих периодах</div>
+    <div class="k">Уровни</div><div class="was">H99 ждёт разметки Тимура</div><div class="now"><span class="tag g">да</span>согласие 92% (порог 70%); Тимур видит ещё «полки/каналы» в тренде — их код не ищет</div>
+    <div class="k">Трейдеры</div><div class="was">открытые каналы — хуже случайного (H78)</div><div class="now"><span class="tag r">нет</span>платный канал: у автора +0.68% на сделку, у подписчика с задержкой и только лонгом — не лучше случайного; Газпромбанк: идеи к индексу +3.4% за 60 дней, но случайный день входа в ту же бумагу не хуже в 23% наборов</div>
+    <div class="k">Банк</div><div class="was">итерации, 14 итогов за неделю</div><div class="now">H96.3 и H98.3 — нет; новых подтверждённых планов нет (5 карточек ждут ответов)</div>
+    <div class="k">Счёт</div><div class="was">S42 торгует, −550 ₽ с запуска</div><div class="now">01.12 два стопа (SBER −2.1%, LKOH −2.2%), 07.12 открыт GAZP; итог −550 ₽</div>
+  </div>
+  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">хронология</div>
+  <h2>По дням</h2>
+  <table class="sm">
+    <tr><th>день</th><th>что сделано</th></tr>
+    <tr><td class="d">01.12</td><td>Вечером рынок упал: <b>S42 закрыла по стопу SBER и LKOH</b> (−2.1% и −2.2% до издержек). Сигнала H96 (1.5 ATR за 2 часа) не было.</td></tr>
+    <tr><td class="d">03.12</td><td>Тимур подтвердил итерации <b>H96.3</b> и <b>H98.3</b>. Обход посчитал <b>H98.3</b> — пробои по уровням разметки H99: нет (PF 0.81 на проверке).</td></tr>
+    <tr><td class="d">04.12</td><td><b>H96.3</b> — отбор бумаг, стопы, признаки разворота, плечо: нет (ничего не улучшает стратегию). Сервер перезагрузился посреди расчёта — итог доотправлен вручную без пересчёта; исправлен архив итогов для итераций (H96.3 → файлы h96_3*).</td></tr>
+    <tr><td class="d">05.12</td><td>Тимур прислал разметку уровней H99 (131 оценка, 115 своих уровней, 13 замечаний).</td></tr>
+    <tr><td class="d">07.12</td><td><b>H99 — да</b> (согласие 92%). Канал трейдера: документ и 2 видео расшифрованы по кадрам → журнал 66 сделок → проверка по минуткам. <b>H96 — окончательная проверка</b> на данных до 07.12, спред по снимкам стакана, <b>новостной фильтр</b> для H96 и S42. Газпромбанк Инвестиции — все идеи с 2023 года. S42 открыла GAZP.</td></tr>
+  </table>
+  <div class="foot"><span>git log · reports/live/bank_round-2026-12.log · reports/live/journal.csv</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 1 · H96 «покупка после обвала» · окончательная проверка</div>
+  <h2>Правило то же, данные — до сегодняшнего дня</h2>
+  <p class="lead">Главный вариант итерации 2 без единой подстройки: падение на 1.5 дневных ATR за 120 минут → покупка в следующую минуту → цель «середина падения», иначе закрытие дня. 19 акций, издержки 0.05% на сторону.</p>
+  <img class="chart" src="h96_final.png" style="max-height:285px; object-fit:contain">
+  <div class="kpis">
+    <div class="box g"><div class="big g">1.43</div>PF на проверке 2024 – 20.11.2026: 206 сделок, +46.4% на слот, без 2 лучших +39.4%</div>
+    <div class="box r"><div class="big r">1.07</div>PF в 2026 году: 99 сделок, +4.8%, без 2 лучших −2.1%; май–сентябрь в минусе</div>
+    <div class="box b"><div class="big b">0</div>сигналов с 21.11 по 07.12 (обычно ~6 в месяц на 19 бумаг)</div>
+  </div>
+  <div class="foot"><span>scripts/h96_final.py · docs/results/h96_final.md</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 1 · H96 · можно ли это торговать</div>
+  <h2>Исполнение не мешает — мешает слабый 2026 год</h2>
+  <div class="cols">
+    <div>
+      <table class="sm">
+        <tr><th>проверка</th><th>результат</th></tr>
+        <tr><td><b>Спред в минуту входа</b> (снимки стакана с 14.11, 5 сигналов)</td><td>0.5–4.5 б.п. против 0.3–4.2 б.п. обычно — меньше, чем заложено в издержки (5 б.п. на сторону)</td></tr>
+        <tr><td><b>Доплата по стакану</b> за покупку на 100 тыс. ₽</td><td>0.3–6 б.п. — для нашего счёта несущественно</td></tr>
+        <tr><td><b>Чувствительность к издержкам</b> (2024 → сегодня)</td><td>+0.05 п.п. → PF 1.32; +0.1 → 1.22; +0.2 → 1.04; +0.3 → 0.88</td></tr>
+        <tr><td><b>Лот в слот 5 тыс. ₽</b></td><td>18 бумаг из 19 (не влезает LKOH)</td></tr>
+        <tr><td><b>Частота</b></td><td>~6 сигналов в месяц на 19 бумаг; в обвальные дни сигналы идут пачкой по многим бумагам — нужен лимит позиций</td></tr>
+        <tr><td><b>Худшая сделка</b> (без стопа)</td><td>−19% (PLZL 08.07.2026) → на слоте 5 тыс. ≈ −950 ₽</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="box b" style="margin-bottom:12px"><b>Итог по критерию «окончательной проверки».</b> На 2024–2025 правило прибыльно и лучше случайных входов (200 из 200). В 2026 — около нуля, и последние 3 месяца (13 сделок, PF 1.81) ещё не перевешивают провал лета. Надёжного «успеха» для запуска на деньги нет.</div>
+      <div class="box g"><b>Что улучшает:</b> пропускать обвал, если за 2.5 часа до сигнала была новость про бумагу (следующий слайд). Правило одно, ничего не подбиралось.</div>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/h96_final.py · scripts/h96_spread.py · docs/results/h96_final.md</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 1 + п. 6 · обвалы на новостях</div>
+  <h2>Обвал на новости о бумаге не отскакивает</h2>
+  <div class="cols" style="grid-template-columns: 1.15fr 1fr">
+    <img class="chart" src="h96_news.png">
+    <div>
+      <p class="note" style="margin-top:0">Новость — пост MarketTwits про саму бумагу (тикер или название) за 150 минут до сигнала. Лента с 12.2020 по 27.11.2026.</p>
+      <table class="sm">
+        <tr><th>год</th><th>на новости</th><th>без новости</th></tr>
+        <tr><td>2022</td><td>17 · PF 1.04</td><td>143 · PF 2.76</td></tr>
+        <tr><td>2023</td><td>15 · PF 0.34</td><td>60 · PF 5.69</td></tr>
+        <tr><td>2024</td><td>13 · PF 0.86</td><td>41 · PF 2.69</td></tr>
+        <tr><td>2025</td><td>11 · PF 2.07</td><td>42 · PF 2.16</td></tr>
+        <tr><td>2026</td><td>15 · PF 0.76</td><td>84 · PF 1.13</td></tr>
+      </table>
+      <p class="note">Новостных обвалов — 11–32% в год. Без них H96 лучше в 4 годах из 5. Но 2026 и без новостей слабый (PF 1.13): фильтр — улучшение, а не спасение. Разведка к H97 (план ждёт ответов).</p>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/h96_news.py · docs/results/h96_news.md</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 1 · решение на созвоне</div>
+  <h2>Запускать ли H96 — три варианта</h2>
+  <table>
+    <tr><th>вариант</th><th>что значит</th><th>за</th><th>против</th></tr>
+    <tr><td><b>А. Бумажный режим</b> (предлагаю)</td><td>сигналы в чат без заявок, с новостным фильтром; 4 недели</td><td>ноль риска; проверим и детектор, и фильтр вживую</td><td>~6 сигналов в месяц — медленно копится</td></tr>
+    <tr><td><b>Б. Малые деньги</b></td><td>1 слот 5 тыс. ₽, не больше 1 позиции H96, 18 бумаг, новостной фильтр</td><td>реальное исполнение; худший случай ≈ −950 ₽</td><td>2026 год ≈ 0 — ожидание тоже около нуля</td></tr>
+    <tr><td><b>В. Не запускать</b></td><td>вернуться, когда наберётся полгода свежих данных</td><td>не тратим время на контур</td><td>2024–2025 было хорошо — можем пропустить возвращение режима</td></tr>
+  </table>
+  <div class="box b" style="margin-top:16px"><b>Что нужно сделать для А или Б (≈ полдня).</b> Детектор на минутах: снимки стакана уже идут каждые 15 с по 21 бумаге → по последней цене считаем падение за 120 минут против дневного ATR; новостной фильтр — страница t.me/s/markettwits (без аккаунта); вход — рыночная заявка, цель — лимитная, закрытие дня — в 23:40; лимит одновременных позиций. Контур и cron меняю только после решения на созвоне.</div>
+  <div class="foot"><span>docs/results/h96_final.md</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 5 · H99 уровни · разметка Тимура</div>
+  <h2>С уровнями кода Тимур согласен в 92% — и видит больше</h2>
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr">
+    <img class="chart" src="h99_examples.png">
+    <div>
+      <div class="box g" style="margin-bottom:10px"><b>Критерий выполнен:</b> 121 «согласен» из 131 (порог 70%); по бумагам 88–100%, сильные уровни (6+ касаний) — все.</div>
+      <p class="note">Сверх уровней кода Тимур поставил 115 своих, 113 из них код не нашёл. Это другой вид уровня — «полки» внутри тренда:</p>
+      <table class="sm">
+        <tr><th></th><th>код</th><th>Тимур</th></tr>
+        <tr><td>касаний</td><td>3</td><td>2</td></tr>
+        <tr><td>часов у уровня</td><td>36</td><td>15</td></tr>
+        <tr><td>разнос касаний</td><td>341 ч</td><td>77 ч</td></tr>
+        <tr><td>трендовость отрезка</td><td>0.27</td><td>0.47</td></tr>
+      </table>
+      <p class="note">В 11 замечаниях Тимур сам называет их «каналами цены». Предлагаю H99.2: код ищет полки/каналы → Тимур сверяет → проверка на пробоях H98.</p>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/h99_compare.py · docs/results/h99_compare.md · сообщение 718</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 2 · следование за трейдерами · платный канал</div>
+  <h2>Автор зарабатывает, подписчик — почти нет</h2>
+  <div class="cols" style="grid-template-columns: 1.2fr 1fr">
+    <img class="chart" src="paid_delay.png">
+    <div>
+      <p class="note" style="margin-top:0">Документ Тимура (09.01–03.02) и 2 видео (02–19.02, 18.03–01.04) расшифрованы по кадрам → 66 сделок; посчитаны 58 по минуткам Мосбиржи. Время постов — МСК (87% цен со скринов совпали); знак результата совпал с тем, что пишет автор, в 14 из 16.</p>
+      <table class="sm">
+        <tr><th></th><th>на сделку</th><th>PF</th></tr>
+        <tr><td>как автор</td><td>+0.68%</td><td>3.08</td></tr>
+        <tr><td>подписчик +5 мин</td><td>+0.51%</td><td>2.34</td></tr>
+        <tr><td>подписчик +60 мин</td><td>+0.33%</td><td>1.71</td></tr>
+      </table>
+      <p class="note">Лонги (наш вариант): случайные лонги в те же бумаги на тот же срок дают +0.56% — лучше в 17% наборов. Шорты за вычетом индекса +0.08%. <b>Повторять — нет.</b> Ограничения: 2.5 месяца, «соло»-сделки автор не раскрывает. Выгрузки не будет (доступ только у друга Тимура).</p>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/h78_paid.py · данные канала — только на сервере · сообщение 723</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 2 · следование за трейдерами · Газпромбанк Инвестиции</div>
+  <h2>Идеи Газпромбанка: к индексу в плюсе, но дата поста почти ничего не добавляет</h2>
+  <img class="chart" src="gpb_random.png" style="max-height:230px; object-fit:contain">
+  <div class="cols" style="margin-top:8px">
+    <table class="sm">
+      <tr><th>срок</th><th>идей</th><th>средняя</th><th>к IMOEX</th><th>случайные лучше</th></tr>
+      <tr><td>20 дней</td><td>110</td><td>+2.3%</td><td>+1.6%</td><td>18%</td></tr>
+      <tr><td>60 дней</td><td>106</td><td>+5.3%</td><td>+3.4%</td><td>23%</td></tr>
+      <tr><td>120 дней</td><td>99</td><td>+4.0%</td><td>+4.1%</td><td>22%</td></tr>
+    </table>
+    <div class="note">Все 147 постов «Инвестидея» с 2023 года, в расчёте 111 лонгов по акциям (вход по открытию следующего дня, издержки 0.1%, цена без дивидендов). Плюс — в основном <b>2023 год</b>; вторая половина идей (06.2024 → ) около нуля к индексу. ~2 идеи в месяц, лот влезает в 5 тыс. ₽ в 100 из 111. Канал публикует закрытия только «в плюс» (59 против 0). <b>Вывод: как сигнал входа — нет</b>; как список бумаг для своих правил — можно.</div>
+  </div>
+  <div class="foot"><span>scripts/h78_gpb.py · docs/results/h78/h78_gpb.md</span><span>10</span></div>
+</section>
+
+
+<section class="slide">
+  <div class="kicker">п. 3 · обогащение модели новыми данными</div>
+  <h2>Первый признак из новых данных, который работает на двух стратегиях</h2>
+  <p class="lead">Новость про бумагу за 150 минут до входа (MarketTwits). Ничего не подбиралось — то же правило, что у H96.</p>
+  <div class="cols">
+    <table class="sm">
+      <tr><th>S42 (SBER, GAZP, LKOH, лонг)</th><th>сделок</th><th>PF</th><th>без 2 лучших</th></tr>
+      <tr><td>2021–2023, новость перед входом</td><td>51</td><td>1.25</td><td>−0.9%</td></tr>
+      <tr><td>2021–2023, без новости</td><td>143</td><td>1.68</td><td>+46.8%</td></tr>
+      <tr><td>2024 → 11.2026, новость</td><td>31</td><td>1.05</td><td>−25.3%</td></tr>
+      <tr><td>2024 → 11.2026, без новости</td><td>153</td><td>1.19</td><td>+4.6%</td></tr>
+    </table>
+    <div>
+      <div class="box g" style="margin-bottom:10px"><b>H96:</b> на новости PF 1.10 / 1.05, без новости 2.90 / 1.53 (2021–2023 / 2024→).</div>
+      <div class="box r"><b>Окно 24 часа</b> у S42 меняет знак между периодами — не годится. Работает только «свежая» новость: рынок не успел её отыграть, и вход по нашему сигналу идёт против неё.</div>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/s42_news.py · docs/results/s42_news.md · scripts/h96_news.py</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 3 · что из найденного можно дать модели</div>
+  <h2>Новые данные и находки за 2 месяца — что работает</h2>
+  <table class="sm">
+    <tr><th>данные / находка</th><th>с какого времени</th><th>что показала проверка</th><th>в модель</th></tr>
+    <tr><td>Новости MarketTwits</td><td>12.2020</td><td>новость за 150 мин до входа — хуже у H96 и S42</td><td><span class="tag g">да</span>признак-фильтр</td></tr>
+    <tr><td>Календарь ЦБ (H79)</td><td>2016</td><td>не входить за сутки до решения ЦБ — да</td><td><span class="tag g">да</span></td></tr>
+    <tr><td>Обвал 1.5 ATR (H94/H96)</td><td>2016</td><td>отскок к закрытию 60–77% дней; 2026 слабый</td><td><span class="tag g">да</span>событие</td></tr>
+    <tr><td>Фигуры (H74, код Тимура)</td><td>2016</td><td>перевёрнутая «голова и плечи» лучше рынка во всех периодах (t до 3.0); флаг — наоборот</td><td><span class="tag b">проверить</span>H95</td></tr>
+    <tr><td>Уровни по касаниям (H99) и полки Тимура</td><td>2016</td><td>согласие 92%, но разворота не обещают (как H98)</td><td><span class="tag b">проверить</span>H99.2</td></tr>
+    <tr><td>Лента обезличенных сделок (ALGOPACK / ISS / Т-Инв.)</td><td>2022 / 11.2026 / 04.2026</td><td>в обвал покупки 38% оборота, через час 51%; как признак модели LKOH — не помогло (09.2026)</td><td><span class="tag b">проверить</span>к событиям</td></tr>
+    <tr><td>Стакан Т-Инвестиций (15 с)</td><td>14.11.2026</td><td>3 недели истории; пока только спред на входе H96</td><td><span class="tag b">копим</span></td></tr>
+    <tr><td>FUTOI, «ширина импульса», профиль объёма H40</td><td>2020 / 2016 / 2022</td><td>H80 нет; H87 направление есть, не значимо; H40 плох как признак</td><td><span class="tag r">нет</span></td></tr>
+  </table>
+  <div class="foot"><span>банк гипотез · docs/results/</span><span>12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 3 · план</div>
+  <h2>Модель не «угадывает цену», а отбирает сигналы стратегий</h2>
+  <div class="cols">
+    <div>
+      <p class="note" style="margin-top:0">Прямой прогноз цены уже не сработал (CatBoost на часах, CNN-BiLSTM H64, лента в признаках — преимущество меньше комиссии). Работающие сигналы у нас — правила (S42, H96). Предложение: модель учится на <b>входах правил</b> — брать сделку или пропустить.</p>
+      <ul class="note">
+        <li>Выборка: входы S42 и H96 по 19 бумагам, 2016–2026 (~2 000 событий).</li>
+        <li>Признаки: новость 150 мин, календарь ЦБ, глубина и «ширина» обвала, фигуры H74 (честный known_at), расстояние до уровней H99/полок, доля покупок в ленте (с 2022), режим рынка.</li>
+        <li>Обучение: выбор 2016–2022, проверка 2023–2026, walk-forward; сравнение с «правило без модели» и с одним новостным фильтром.</li>
+        <li>Нейросеть — вторым шагом, если CatBoost даст прирост: тот же набор, MLP/трансформер по табличным признакам.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box b" style="margin-bottom:10px"><b>Критерий (предлагаю):</b> на проверке PF отобранных сделок выше, чем у правила, у обеих стратегий, итог без 2 лучших не хуже, отсеяно не больше половины сделок.</div>
+      <div class="box"><b>Нужно от Тимура:</b> подтвердить план карточкой в банке; какие признаки важнее (фигуры, уровни, лента); стакан и лента ISS с 11.2026 копятся — их подключим, когда наберётся хотя бы 3 месяца.</div>
+    </div>
+  </div>
+  <div class="foot"><span>предложение к карточке банка</span><span>13</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">пп. 4–5 · Тимур</div>
+  <h2>Неэффективности, уровни и фигуры — где мы сейчас</h2>
+  <table class="sm">
+    <tr><th>направление</th><th>что есть</th><th>чего ждём</th></tr>
+    <tr><td>Неэффективности (п. 4)</td><td>единственная подтверждённая — отскок после обвала (H94→H96); новостные обвалы — исключение; H103 «пустые зоны» — нет</td><td>H97 (новостные/неновостные ходы): ответы на 4 вопроса плана; новые идеи — карточками в банк</td></tr>
+    <tr><td>Уровни (п. 5)</td><td>H99 — да (92%); H98 пробои на уровнях обоих видов — нет; H93 таблица поводырей — нет истории</td><td>H99.2 полки/каналы: согласие на итерацию; для H93 — правило трейдера или копим снимки</td></tr>
+    <tr><td>Фигуры (п. 5)</td><td>H74: 762 мои + 4542 фигуры кода Тимура; лучшая — перевёрнутая «голова и плечи»</td><td>H74: оценка примеров на странице (80% «это фигура»); H95 (фигуры как вход) и H39 — ответы на вопросы планов</td></tr>
+    <tr><td>Окна выбора (H102)</td><td>план готов</td><td>ответы на 2 вопроса</td></tr>
+  </table>
+  <div class="foot"><span>банк гипотез: H39, H74, H93, H95, H97, H99, H102</span><span>14</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">планы</div>
+  <h2>Вопросы на созвон и что дальше</h2>
+  <div class="cols">
+    <div>
+      <p class="note" style="margin-top:0"><b>Решить на созвоне</b></p>
+      <ul class="note">
+        <li>H96: вариант А (бумага), Б (5 тыс. ₽, 1 позиция) или В?</li>
+        <li>Новостной фильтр — в правило H96 сразу? Проверить на S46/S48 и подключить к S42?</li>
+        <li>Модель как отбор сигналов правил — завести карточку и подтвердить план?</li>
+        <li>H99.2 «полки и каналы» — да?</li>
+        <li>Газпромбанк: следовать не предлагаю — брать их бумаги как список для наших правил?</li>
+      </ul>
+    </div>
+    <div>
+      <p class="note" style="margin-top:0"><b>Дальше (неделя 08.12–14.12)</b></p>
+      <ul class="note">
+        <li>По решению — детектор H96 на снимках стакана и новостной фильтр (≈ полдня).</li>
+        <li>Обучение отбора сигналов на новых признаках (п. 3) — после подтверждения плана.</li>
+        <li>Докачать MarketTwits после 27.11 и держать ленту свежей (нужна для фильтра).</li>
+        <li>Ответы на планы H95, H97, H102, H39 — тогда обход банка посчитает их сам.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">где всё лежит</div>
+  <h2>Файлы недели</h2>
+  <table class="sm">
+    <tr><th>что</th><th>где</th></tr>
+    <tr><td>H96 окончательная проверка, спред, новости</td><td><code>docs/results/h96_final.md</code>, <code>h96_news.md</code>; <code>scripts/h96_final.py</code>, <code>h96_spread.py</code>, <code>h96_news.py</code></td></tr>
+    <tr><td>S42 и новости</td><td><code>docs/results/s42_news.md</code>, <code>scripts/s42_news.py</code></td></tr>
+    <tr><td>H99 сравнение с Тимуром</td><td><code>docs/results/h99_compare.md</code>, разметка — <code>docs/results/h99/levels_timur_2026-12-05.json</code></td></tr>
+    <tr><td>H96.3, H98.3</td><td><code>docs/results/h96_3.md</code>, <code>h98_3_levels.md</code>; HTML со сделками — <code>h96_3/</code>, <code>h98_3_page/</code></td></tr>
+    <tr><td>Канал трейдера (H78)</td><td><code>scripts/h78_paid.py</code>; журнал сделок и расшифровки — только на сервере (<code>reports/h78_paid/</code>)</td></tr>
+    <tr><td>Газпромбанк Инвестиции</td><td><code>docs/results/h78/h78_gpb.md</code>, <code>scripts/h78_gpb.py</code></td></tr>
+    <tr><td>Журнал экспериментов</td><td>https://claude.ai/artifact/E4teCbCVvojCf96CJy9UQU</td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>16</span></div>
+</section>
+</body></html>
