@@ -69,7 +69,7 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
     <div class="k">Новости</div><div class="was">новость есть у 26% резких ходов (H100)</div><div class="now"><span class="tag g">признак</span>обвал на новости о бумаге не отскакивает (PF 1.05–1.10); то же у S42 — входы сразу после новости хуже в обоих периодах</div>
     <div class="k">Уровни</div><div class="was">H99 ждёт разметки Тимура</div><div class="now"><span class="tag g">да</span>согласие 92% (порог 70%); Тимур видит ещё «полки/каналы» в тренде — их код не ищет</div>
     <div class="k">Трейдеры</div><div class="was">открытые каналы — хуже случайного (H78)</div><div class="now"><span class="tag r">нет</span>платный канал: у автора +0.68% на сделку, у подписчика с задержкой и только лонгом — не лучше случайного; Газпромбанк: идеи к индексу +3.4% за 60 дней, но случайный день входа в ту же бумагу не хуже в 23% наборов</div>
-    <div class="k">Модель</div><div class="was">прогноз цены — преимущество меньше комиссии</div><div class="now"><span class="tag g">фильтр</span>направление: AUC ~0.54, в деньгах ≈ 0; фильтр сигналов H96 моделью — PF 1.16 → ~1.55 (2024–2026), на S42 — нет</div>
+    <div class="k">Модель</div><div class="was">прогноз цены — преимущество меньше комиссии</div><div class="now"><span class="tag g">фильтр</span>направление: AUC ~0.54, в деньгах ≈ 0; фильтр сигналов H96 моделью (H105) — PF 1.15 → 1.59, лучше в каждом году, случайный отбор лучше в 0.9%; на S42 — нет</div>
     <div class="k">Банк</div><div class="was">итерации, 14 итогов за неделю</div><div class="now">H96.3 и H98.3 — нет; новых подтверждённых планов нет (5 карточек ждут ответов)</div>
     <div class="k">Счёт</div><div class="was">S42 торгует, −550 ₽ с запуска</div><div class="now">01.12 два стопа (SBER −2.1%, LKOH −2.2%), 07.12 открыт GAZP; итог −550 ₽</div>
   </div>
@@ -320,6 +320,54 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
 </section>
 
 <section class="slide">
+  <div class="kicker">п. 3 · H105 · с моделью и без</div>
+  <h2>Модель действительно улучшает правило — и это не случайный отбор</h2>
+  <img class="chart" src="h105_compare.png" style="max-height:330px; object-fit:contain">
+  <div class="kpis">
+    <div class="box g"><div class="big g">1.15 → 1.59</div>PF сделки: все 1 104 сигнала H96 (1.0 ATR) против 261–282 отобранных моделью; +0.07% → +0.23% на сделку</div>
+    <div class="box b"><div class="big b">0.9%</div>случайных отборов того же числа сделок дают итог не хуже модели (1 000 повторов) — модель выше полосы случайности</div>
+    <div class="box g"><div class="big g">−72% → −26%</div>худшая просадка на слот: модель убирает провал лета 2026</div>
+  </div>
+  <div class="foot"><span>scripts/h96_ml_charts.py · docs/results/h96_ml_filter.md</span><span>17</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">п. 3 · H105 · по годам и на нашем счёте</div>
+  <h2>Лучше в каждом году; на счёте — наравне с H96 1.5, но ровнее</h2>
+  <div class="cols" style="grid-template-columns: 1.15fr 1fr">
+    <div>
+      <img class="chart" src="h105_years.png" style="max-height:200px; object-fit:contain">
+      <img class="chart" src="h105_account.png" style="max-height:210px; object-fit:contain; margin-top:6px">
+    </div>
+    <div>
+      <table class="sm">
+        <tr><th>3 слота × 5 тыс. ₽, 2024 → 07.12</th><th>сделок</th><th>итог</th><th>PF</th><th>худший месяц</th></tr>
+        <tr><td>H96 1.5 ATR (итерация 2)</td><td>165</td><td>+1 808 ₽</td><td>1.42</td><td>−631 ₽</td></tr>
+        <tr><td>H96 1.0 ATR без модели</td><td>697</td><td>+1 755 ₽</td><td>1.10</td><td>−549 ₽</td></tr>
+        <tr><td><b>H96 1.0 ATR + модель</b></td><td>237</td><td><b>+2 206 ₽</b></td><td><b>1.41</b></td><td><b>−213 ₽</b></td></tr>
+      </table>
+      <p class="note">По годам (PF всех → отобранных): 2024 1.36 → 1.80, 2025 1.39 → 1.76, <b>2026 0.95 → 1.43</b>. Отобранные в плюсе у 15 из 19 бумаг. Без календаря ЦБ модель не хуже (1.54), с новостями лучше (1.72), обучение с 2016 — хуже (1.27).</p>
+      <div class="box r" style="font-size:16px"><b>Честно:</b> на 15 тыс. ₽ это ≈ +2 тыс. ₽ за 3 года для любого из вариантов. Модель против H96 1.5 — не «в разы», а ровнее (худший месяц −213 ₽ против −631 ₽) и с бо́льшим числом сделок.</div>
+    </div>
+  </div>
+  <div class="foot"><span>scripts/h96_ml_filter.py · scripts/h96_ml_charts.py · банк H105</span><span>18</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">вопрос на созвон · запуск в прод</div>
+  <h2>Как запускать: без модели, с моделью или оба на бумаге</h2>
+  <div class="box b" style="margin-bottom:10px; font-size:16.5px"><b>Как это будет работать.</b> Снимки стакана по 21 бумаге (уже каждые 15 с) → <b>детектор обвала</b>: цена упала на 1.0 (или 1.5) дневного ATR за 120 мин, не утром → <b>признаки на момент сигнала</b> (цена и рынок 19 бумаг, дивиденды, уровни по касаниям, фигуры кода Тимура, FUTOI, идеи Газпромбанка) → <b>модель</b> (5 CatBoost, переобучение раз в месяц) → «беру / пропускаю» с вероятностью → покупка по рынку, лимитная заявка на цель (середина падения), закрытие в 23:40 → сообщение в чат. Лимит 3 позиции, слот 5 тыс. ₽.</div>
+  <table class="sm">
+    <tr><th>вариант</th><th>что строить</th><th>срок</th><th>риски</th></tr>
+    <tr><td><b>А. Без модели</b> — H96 1.5 ATR</td><td>детектор + заявки + выход</td><td>≈ 0.5 дня</td><td>2026 год слабый (PF 1.07); 3–5 сигналов в месяц</td></tr>
+    <tr><td><b>Б. С моделью</b> — H96 1.0 ATR + CatBoost</td><td>то же + сборка признаков вживую, ежемесячное переобучение, проверка, что живые признаки совпадают с историческими на прошлом месяце</td><td>≈ 2 дня</td><td>признаки вживую могут расходиться с историей (фигуры, FUTOI с задержкой); модель — ещё одна часть, которая может сломаться</td></tr>
+    <tr><td><b>В. Оба в бумажном режиме</b> 4 недели, потом деньги на лучший (предлагаю)</td><td>А + Б, без заявок, журнал «беру / пропускаю»</td><td>≈ 2 дня</td><td>~7 сигналов в месяц — за 4 недели выборка маленькая, решение будет по смыслу, а не по статистике</td></tr>
+  </table>
+  <div class="box g" style="margin-top:10px; font-size:17px"><b>Вопросы:</b> 1) А, Б или В? 2) Для модели — признаки без календаря ЦБ (проще) или с новостями (лучше, но нужна свежая лента MarketTwits каждый час)? 3) После бумаги — 1 слот (5 тыс.) или все 3?</div>
+  <div class="foot"><span>банк H105 · план и вопросы</span><span>19</span></div>
+</section>
+
+<section class="slide">
   <div class="kicker">п. 3 · вывод</div>
   <h2>Что получилось и что дальше с моделью</h2>
   <div class="cols">
@@ -332,11 +380,11 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
       </ul>
     </div>
     <div>
-      <div class="box b" style="margin-bottom:10px"><b>Предлагаю (карточкой в банк):</b> H96 широкий (1.0 ATR) + фильтр CatBoost → проверить на 2026 отдельно, по бумагам и со случайными входами; если держится — это кандидат вместо H96 1.5 для бумажного режима.</div>
+      <div class="box b" style="margin-bottom:10px"><b>Карточка H105 заведена в банке</b> (план и 3 вопроса). Проверки на 2026, по бумагам, случайным отбором, без календаря ЦБ — пройдены (слайды 17–18). Вопрос запуска — слайд 19.</div>
       <div class="box"><b>Ещё проверить:</b> вклад календаря ЦБ без «метки времени»; таргет «ход > издержек» как фильтр S42/S46/S48; стакан и ленту ISS — когда наберётся ≥ 3 месяцев.</div>
     </div>
   </div>
-  <div class="foot"><span>docs/results/ml_study.md</span><span>17</span></div>
+  <div class="foot"><span>docs/results/ml_study.md</span><span>20</span></div>
 </section>
 
 <section class="slide">
@@ -349,7 +397,7 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
     <tr><td>Фигуры (п. 5)</td><td>H74: 762 мои + 4542 фигуры кода Тимура; лучшая — перевёрнутая «голова и плечи»</td><td>H74: оценка примеров на странице (80% «это фигура»); H95 (фигуры как вход) и H39 — ответы на вопросы планов</td></tr>
     <tr><td>Окна выбора (H102)</td><td>план готов</td><td>ответы на 2 вопроса</td></tr>
   </table>
-  <div class="foot"><span>банк гипотез: H39, H74, H93, H95, H97, H99, H102</span><span>18</span></div>
+  <div class="foot"><span>банк гипотез: H39, H74, H93, H95, H97, H99, H102</span><span>21</span></div>
 </section>
 
 <section class="slide">
@@ -361,7 +409,7 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
       <ul class="note">
         <li>H96: вариант А (бумага), Б (5 тыс. ₽, 1 позиция) или В?</li>
         <li>Новостной фильтр — в правило H96 сразу? Проверить на S46/S48 и подключить к S42?</li>
-        <li>H96 широкий + фильтр CatBoost — завести карточку и проверить на 2026 и по бумагам?</li>
+        <li>H105 (H96 1.0 ATR + модель): запуск А / Б / В — слайд 19.</li>
         <li>H99.2 «полки и каналы» — да?</li>
         <li>Газпромбанк: следовать не предлагаю — брать их бумаги как список для наших правил?</li>
       </ul>
@@ -376,7 +424,7 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>19</span></div>
+  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>22</span></div>
 </section>
 
 <section class="slide">
@@ -393,6 +441,6 @@ table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
     <tr><td>Газпромбанк Инвестиции</td><td><code>docs/results/h78/h78_gpb.md</code>, <code>scripts/h78_gpb.py</code></td></tr>
     <tr><td>Журнал экспериментов</td><td>https://claude.ai/artifact/E4teCbCVvojCf96CJy9UQU</td></tr>
   </table>
-  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>20</span></div>
+  <div class="foot"><span>Отчёт № 10 · 01.12–07.12.2026</span><span>23</span></div>
 </section>
 </body></html>
