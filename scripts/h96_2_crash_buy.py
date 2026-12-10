@@ -153,7 +153,8 @@ def trades_for(tk: str) -> pd.DataFrame:
                         "move_pct": (float(c[i]) / p0 - 1) * 100, "atr_pct": atr / float(c[i]) * 100,
                         "entry": pe, "p0": p0, "mid": mid}
                 for st in STOPS:
-                    stop = None if st == "нет" else pe - atr
+                    stop = (None if st == "нет" else pe * (1 - float(st[:-1]) / 100) if st.endswith("%")
+                            else pe - atr)                  # «3%» — процентный стоп от цены входа (H105, 10.12)
                     if stop is not None and stop >= pe:
                         stop = None                             # стоп уже задет на входе — считаем без стопа
                     for ex in EXITS:
