@@ -119,11 +119,19 @@ class TInvest:
                 with urllib.request.urlopen(req, timeout=self.timeout, context=self._ctx) as r:
                     return json.loads(r.read() or b"{}")
             except urllib.error.HTTPError as e:
-                payload = json.loads(e.read() or b"{}")
-                if e.code == 429 and k < retries - 1:              # лимит запросов — подождать и повторить
+                raw = e.read() or b"{}"
+                try:
+                    payload = json.loads(raw)
+                except ValueError:                                 # 08.12: 5xx с пустым/HTML-телом ронял весь шаг контура
+                    payload = {"message": raw[:200].decode("utf-8", "replace")}
+                if e.code in (429, 500, 502, 503, 504) and k < retries - 1:   # лимит или сбой сервера — повторить
                     time.sleep(2 * (k + 1))
                     continue
                 raise TInvestError(e.code, payload) from None
+            except ValueError:                                     # ответ 200 с битым телом — повторить
+                if k == retries - 1:
+                    raise
+                time.sleep(1 + k)
             except urllib.error.URLError:
                 if k == retries - 1:
                     raise
