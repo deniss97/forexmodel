@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отчёт № 11 · 08.12–14.12.2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+:root { --ink: #15233b; --ink2: #4a5568; --muted: #7a8391; --line: #e2ddd2; --paper: #f6f4ef;
+  --blue: #2459b3; --blue-soft: #e6edf8; --orange: #a9521a; --green: #1e7a4f; --green-soft: #e3f2ea; --red: #b3261e; --red-soft: #fbe9e7; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 19px/1.45 "IBM Plex Sans", "DejaVu Sans", sans-serif; color: var(--ink); background: var(--paper); }
+.slide { width: 1280px; height: 720px; padding: 50px 64px 40px; position: relative; overflow: hidden; break-after: page; background: var(--paper); display: flex; flex-direction: column; }
+.slide:last-child { break-after: auto; }
+h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -0.015em; margin: 0; }
+h2 { font-size: 36px; font-weight: 800; line-height: 1.12; margin-bottom: 8px; }
+.kicker { font: 600 13px "IBM Plex Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.lead { font-size: 20px; color: var(--ink2); margin: 0 0 14px; max-width: 1120px; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 16px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+img.chart { width: 100%; border-radius: 6px; }
+code { font-family: "JetBrains Mono", monospace; font-size: .85em; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+b { font-weight: 600; }
+ul { margin: 0; padding-left: 22px; } li { margin: 0 0 7px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.note { font-size: 17px; color: var(--ink2); }
+.cover { background: var(--ink); color: #fff; padding: 70px 80px; }
+.cover::after { content: ""; position: absolute; right: -160px; top: -160px; width: 620px; height: 620px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(36,89,179,.6), rgba(36,89,179,0) 70%); }
+.cover .kicker { color: #f0b48a; }
+.cover h1 { font-size: 62px; font-weight: 800; line-height: 1.04; margin: 22px 0 22px; max-width: 980px; position: relative; z-index: 1; }
+.cover .sub { font-size: 23px; color: #c9d3e3; max-width: 940px; position: relative; z-index: 1; }
+.cover .meta { margin-top: auto; display: flex; gap: 14px; position: relative; z-index: 1; }
+.pill { border: 1px solid rgba(255,255,255,.3); border-radius: 30px; padding: 7px 18px; font-size: 16px; color: #e8edf5; }
+.bs { display: grid; grid-template-columns: 210px 1fr 1fr; border-top: 2px solid var(--ink); }
+.bs > div { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.bs .h { font: 600 13px "IBM Plex Sans"; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 10px; }
+.bs .k { font-weight: 600; }
+.bs.tight > div { padding: 8px 16px 8px 0; font-size: 17px; }
+.bs .now { color: var(--ink); } .bs .was { color: var(--ink2); }
+.tag { display: inline-block; font: 600 13px "IBM Plex Sans"; border-radius: 4px; padding: 1px 7px; margin-right: 6px; }
+.tag.g { background: var(--green-soft); color: var(--green); } .tag.r { background: var(--red-soft); color: var(--red); } .tag.b { background: var(--blue-soft); color: var(--blue); }
+table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+th { text-align: left; font: 600 12.5px "IBM Plex Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 6px 12px 6px 0; }
+td { border-bottom: 1px solid var(--line); padding: 7px 12px 7px 0; vertical-align: top; }
+td.d { white-space: nowrap; font-weight: 600; width: 78px; }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; font-size: 17.5px; }
+.box.r { border-left: 5px solid var(--red); } .box.g { border-left: 5px solid var(--green); } .box.b { border-left: 5px solid var(--blue); }
+.big { font: 800 44px "Manrope"; line-height: 1; margin-bottom: 6px; }
+.big.r { color: var(--red); } .big.g { color: var(--green); } .big.b { color: var(--blue); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; }
+.grid2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 10px; }
+table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
+</style>
+</head><body>
+<section class="slide cover">
+  <div class="kicker">forexmodel · еженедельный отчёт № 11</div>
+  <h1>Связка «обвал + модель» на бумаге, канал трейдера — нет, фигуры как вход — нет</h1>
+  <div class="sub">08.12 – 14.12.2026. H105 со стопом 4% работает на бумаге с 10.12; полная история платного канала (238 сделок) перевернула вывод; H95, H96.4 и H99.2 посчитаны обходом банка; начали писать доску опционов.</div>
+  <div class="meta"><span class="pill">08.12 – 14.12.2026</span><span class="pill">счёт 15 000 ₽ · S42 · auto</span><span class="pill">план недели 07.12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">итог недели</div>
+  <h2>Было → стало</h2>
+  <div class="bs tight">
+    <div class="h"></div><div class="h">было 07.12</div><div class="h">стало 14.12</div>
+    <div class="k">H96 + модель</div><div class="was">связка H105 посчитана, решение за нами</div><div class="now"><span class="tag g">бумага</span>стоп 4%: PF 1.58 → 1.80, худшая сделка −964 → −205 ₽; с 10.12 работает на бумаге</div>
+    <div class="k">Канал Вади</div><div class="was">54 сделки (январь–апрель) — нет; 10.12 по январю–маю PF 1.82</div><div class="now"><span class="tag r">нет</span>январь–август, 238 сделок: PF 0.83; с июня каждый месяц в минусе</div>
+    <div class="k">Газпромбанк</div><div class="was">идеи по годам: только 2023 в плюсе</div><div class="now"><span class="tag b">список</span>все 110 идей с датами — Тимуру; новая карточка H108 (срок выхода и стопы)</div>
+    <div class="k">Уровни H99.2</div><div class="was">согласие 92%, но 113 уровней Тимура код не видит</div><div class="now"><span class="tag b">ждёт</span>правило «полка/канал» находит 24% (случайные 8%), порог 60% не взят; страница на оценку</div>
+    <div class="k">Фигуры H95</div><div class="was">план ждал ответов с 20.11</div><div class="now"><span class="tag r">нет</span>44 тыс. честных входов, PF 0.78–0.93 при любом выходе</div>
+    <div class="k">Данные</div><div class="was">опционов нет</div><div class="now"><span class="tag g">пишем</span>доска опционов Мосбиржи (40.7 тыс. серий) раз в час — сразу на Я.Диск</div>
+    <div class="k">Счёт</div><div class="was">−550 ₽ с запуска, открыт GAZP</div><div class="now">10.12 GAZP закрыт по трейлингу (−0.26%); новых входов S42 не было; итог ≈ −567 ₽</div>
+  </div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>1</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">хронология</div>
+  <h2>Что сделали за неделю</h2>
+  <table class="sm">
+    <tr><th>дата</th><th>что</th></tr>
+    <tr><td class="d">08.12</td><td>Разбор созвона 07.12, план недели из 8 пунктов; клиент брокера повторяет запрос при ошибках 5xx — 08.12 падение ответа брокера остановило S46/S48 на 4 часа</td></tr>
+    <tr><td class="d">10.12</td><td>Стопы для связки H105 (выбран 4%); <b>H105 запущена на бумаге</b> — раз в 2 минуты, сообщения в исследовательский чат; сверка детектора: 81 из 81 сигнала за 01.10–10.12</td></tr>
+    <tr><td class="d">10.12</td><td>Канал Вади январь–май (110 сделок) — PF 1.82, шорты лучше случайных; список идей Газпромбанка Тимуру; <b>запись доски опционов</b> на Я.Диск; карточки H106, H107</td></tr>
+    <tr><td class="d">10.12</td><td>Диск сервера заполнился (0.7 ГБ) — промежуточные рендеры монтажа (~9 ГБ) перенесены на Я.Диск</td></tr>
+    <tr><td class="d">11.12</td><td>Канал Вади июнь–август (+127 сделок): вывод перевернулся — PF 0.83, исправление в чат; страница со всеми 238 сделками; H99.2 заведена и посчитана обходом</td></tr>
+    <tr><td class="d">13.12</td><td>Тимур ответил по H95 и H96 итерация 4 (стоп ≤ 5% на сделку, «сломавшуюся» бумагу выключать до восстановления), завёл H108</td></tr>
+    <tr><td class="d">14.12</td><td>Обход посчитал H95 — нет и H96.4 — стоп 4–5% да, «бумага сломалась» нет; проверка контура H105: за 10–14.12 обвалов не было (максимум 0.98 ATR)</td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">план недели 07.12</div>
+  <h2>Что из плана сделано</h2>
+  <table>
+    <tr><th>пункт</th><th>кто</th><th>статус</th></tr>
+    <tr><td>Проверка и упаковка H96 с фильтром</td><td>Денис, Тимур</td><td><span class="tag g">сделано</span>стоп 4%, связка H105 на бумаге с 10.12; итерация 4 посчитана 14.12: стоп 4–5% — да, «бумага сломалась» — нет</td></tr>
+    <tr><td>Догрузить и проверить канал Вади</td><td>Тимур, Денис</td><td><span class="tag g">сделано</span>вся история до 01.09: следовать — нет</td></tr>
+    <tr><td>Стратегия по Газпромбанку</td><td>Денис, Тимур</td><td><span class="tag b">частично</span>список 110 идей; робота не ставили (2024–2026 ≈ 0); H108 ждёт ответов</td></tr>
+    <tr><td>1-й модуль курса Вади для ИИ-агента</td><td>Тимур</td><td><span class="tag b">ждём</span>запись у Тимура</td></tr>
+    <tr><td>Рыночные неэффективности</td><td>Тимур, Денис</td><td><span class="tag g">идёт</span>H95 и H99.2 посчитаны; H106, H107 ждут ответов</td></tr>
+    <tr><td>Фиксация данных по опционам</td><td>Тимур</td><td><span class="tag g">Мосбиржа</span>пишем с 10.12; CBOE — ждём, что записывать</td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H96 + модель (H105)</div>
+  <h2>Стоп 4%: итог выше, худшая сделка в 5 раз меньше</h2>
+  <img class="chart" src="h105_stops.png" style="max-height:370px; object-fit:contain">
+  <table class="sm" style="margin-top:8px">
+    <tr><th>счёт 3 × 5 тыс. ₽, 2024 → 10.12.2026</th><th>итог</th><th>PF</th><th>худшая сделка</th><th>просадка</th></tr>
+    <tr><td>без стопа</td><td>+4 328 ₽</td><td>1.58</td><td>−964 ₽</td><td>−1 171 ₽</td></tr>
+    <tr><td><b>стоп 4%</b></td><td><b>+5 408 ₽</b></td><td><b>1.80</b></td><td><b>−205 ₽</b></td><td><b>−493 ₽</b></td></tr>
+    <tr><td>стоп 5% / 3%</td><td>+5 169 / +4 622 ₽</td><td>1.76 / 1.62</td><td colspan="2">3% срабатывает слишком часто (23 раза)</td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026 · docs/results/h105_stops.md</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H105 на бумаге</div>
+  <h2>Контур работает; за 10–14.12 обвалов не было</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Каждые 2 минуты — свежие минутки 19 акций у Т-Инвестиций без задержки.</li>
+        <li>Падение ≥ 1.5 дневного ATR за 120 минут — покупка всегда; 1.0–1.5 ATR — только если «за» модель (5 CatBoost, порог 0.68).</li>
+        <li>Цель — середина падения, стоп −4%, иначе выход на закрытии дня; 3 слота по 5 тыс. ₽.</li>
+        <li>Сообщения «📝 H105 бумага — ВХОД / ПРОПУСК / ВЫХОД» — в исследовательском чате.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box g"><b>Сверка до запуска.</b> Детектор на 01.10–10.12 нашёл те же 81 сигнал, что исследование, лишних — 0; признаки и прогнозы совпали.</div>
+      <div class="box b" style="margin-top:12px"><b>Тишина — не поломка.</b> Перепроверили минутки 10–14.12: ни одна бумага не упала на 1 ATR за 2 часа. Ближе всего — TATN 0.98 и ROSN 0.96 (11.12).</div>
+      <div class="box r" style="margin-top:12px"><b>Сбой 11.12.</b> Обрывы ответов брокера и пустые минутки утром выходного — контур падал; исправлено, с 13.12 ошибок нет. Сигналов за это время не было.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026 · scripts/h105_live.py</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H96 · итерация 4 (ответы Тимура 13.12)</div>
+  <h2>Аварийный стоп 4–5% — да; признака «бумага сломалась» нет</h2>
+  <img class="chart" src="h96_4_stops.png" style="max-height:300px; object-fit:contain">
+  <table class="sm" style="margin-top:8px">
+    <tr><th>проверка 2024–2026, 233 сделки</th><th>итог</th><th>PF</th><th>худшая сделка</th><th>просадка набора</th></tr>
+    <tr><td>без стопа</td><td>+46.8%</td><td>1.36</td><td>−19.3%</td><td>−23.9%</td></tr>
+    <tr><td><b>стоп 4%</b></td><td><b>+62.4%</b></td><td><b>1.54</b></td><td><b>−4.1%</b></td><td><b>−15.0%</b></td></tr>
+    <tr><td>стоп 5%</td><td>+61.3%</td><td>1.53</td><td>−5.1%</td><td>−15.0%</td></tr>
+  </table>
+  <div class="box b" style="margin-top:8px">Цена защиты — один день, 24.02.2022: без стопа правило купило дно паники. Правила «выключить бумагу» (серии проигрышей, итог последних сделок) не лучше случайных — не вводим. Стоп 4% в H105 уже стоит.</div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026 · docs/results/h96_4.md</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H78 · платный канал трейдера</div>
+  <h2>Сильный январь–май оказался удачным куском</h2>
+  <img class="chart" src="vadya.png" style="max-height:330px; object-fit:contain">
+  <div class="cols" style="margin-top:10px">
+    <div class="note">238 сделок за 09.01–01.09.2026 (ещё 10 без времени или закрытия); время постов сверено с минутками — 93% цен совпали. Подписчик с задержкой 5 минут: январь–май PF 1.85 (113 сделок), июнь–август <b>PF 0.47</b> (125), всего <b>0.83</b>.</div>
+    <div class="note">Шорты 2.39 → 0.73, лонги 1.40 → 0.30. Случайные входы не хуже автора в 16% наборов — не выделяется. Автор 13.07 сам перезапустил публичный счёт. <b>Следовать — нет</b>, ни с шортами, ни без.</div>
+  </div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026 · reports/h78_paid/periods.md</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">банк · H99.2</div>
+  <h2>Правило «полка/канал»: втрое лучше случайного, но до порога далеко</h2>
+  <img class="chart" src="h99_2_hits.png" style="max-height:300px; object-fit:contain">
+  <ul style="margin-top:10px">
+    <li>Находит <b>24%</b> уровней Тимура (27 из 113) против 8% у случайных полос; порог плана 60% не взят. Половина его уровней сама не проходит условия плана — у 43 цена подходила к уровню один раз.</li>
+    <li>Признаки для модели формально лучше шума, но только из-за перекрытия отрезков; после усреднения по месяцам эффект пропадает — в модель не идут.</li>
+    <li><b>Ждём Тимура:</b> оценить новые полосы на странице <code>docs/results/h99_2/levels2.html</code> (порог согласия 70%).</li>
+  </ul>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026 · docs/results/h99_2_shelves.md</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">банк · H95</div>
+  <h2>Фигуры кодом Тимура как сигнал на вход — нет</h2>
+  <div class="cols">
+    <img class="chart" src="h95_equity.png" style="max-height:330px; object-fit:contain">
+    <ul>
+      <li>21 инструмент (19 акций + золото, серебро), часовые свечи 2015–2026: <b>44 237 честных входов</b> — фигур хватает.</li>
+      <li>Все 4 выхода (цель фигуры, ATR 6/6, 24 ч, 72 ч) на проверке 2024–2026: <b>PF 0.78–0.93</b>. Лучший на выборе 2021–2023 (цель, лонг, PF 1.05) на проверке — 0.84 и −23.5% капитала.</li>
+      <li>Заглядывание вперёд не причина: честный вход 0.84 против 0.87.</li>
+      <li>Из 74 клеток «фигура × сторона × выход» критерий прошли 4 — столько и проходит случайно.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026 · docs/results/h95_patterns.md</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">данные и контур</div>
+  <h2>Опционы пишутся, брокер не роняет контур, диск — снова узкое место</h2>
+  <div class="grid2x2">
+    <div class="box g"><b>Доска опционов Мосбиржи.</b> С 10.12 раз в час в торговые часы — 40.7 тыс. серий и цены фьючерсов, ≈ 0.5 МБ за снимок, сразу на Я.Диск (forexmodel/опционы). Уже 60 снимков. Историю потом не скачать — поэтому начали сейчас.</div>
+    <div class="box g"><b>Клиент брокера.</b> Ошибки 5xx и оборванные ответы теперь повторяются: 08.12 одна такая ошибка остановила S46/S48 и минутки на 4 часа.</div>
+    <div class="box r"><b>Диск сервера.</b> 10–11.12 место кончалось дважды (до 0 байт): минутки не обновлялись, обход H99.2 считал в памяти. Перенесли ~9 ГБ на Я.Диск, но сейчас снова 2.7 ГБ свободно.</div>
+    <div class="box b"><b>Сверка проблем загрузки 03–10.12.</b> Лента, стакан, минутки — всё догружено повторами; пробелов в данных нет.</div>
+  </div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">ждёт ответов</div>
+  <h2>Что нужно от Тимура</h2>
+  <table class="sm">
+    <tr><th>карточка</th><th>что нужно</th></tr>
+    <tr><td class="d">H108</td><td>Газпромбанк: проверяем этот канал? срок держания, если в постах нет; стопы по закрытию часа или внутри; что делать, если подтвердится (4 вопроса, план готов)</td></tr>
+    <tr><td class="d">H99.2</td><td>Оценить новые полосы на странице levels2.html</td></tr>
+    <tr><td class="d">H106</td><td>Волатильность × направление: чем мерить направление, горизонт, бумаги</td></tr>
+    <tr><td class="d">H107</td><td>Пробой уровня с максимумом: правило словами или код, вход/стоп/выход, список сделок для сверки</td></tr>
+    <tr><td class="d">H105</td><td>После 2–4 недель бумаги — сколько слотов отдаём связке (1 или все 3, как делить с S42)</td></tr>
+    <tr><td class="d">H39, H74, H93</td><td>Фигуры для модели; оценка разметки на глаз; правило уровней «таблицы поводырей»</td></tr>
+    <tr><td class="d">вне банка</td><td>1-й модуль курса Вади, список каналов из курса, что записывать с CBOE</td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">планы</div>
+  <h2>Неделя 15–21.12</h2>
+  <div class="cols">
+    <ul>
+      <li><b>H96.4</b> — посчитана: стоп 4% подтверждён (в H105 уже стоит); правило «выключать бумагу» не вводим. Закрыть итерацию — за Тимуром.</li>
+      <li><b>H105 на бумаге</b> — копим сделки 2–4 недели, потом сверка бумаги с историей и решение о деньгах.</li>
+      <li><b>H108</b> — Газпромбанк со стопами и сроками, как только Тимур ответит на 4 вопроса.</li>
+      <li><b>H99.2</b> — после оценки Тимура: согласие по новым полосам, решение о правиле уровней.</li>
+    </ul>
+    <ul>
+      <li><b>Опционы</b> — после двух недель записи: первый взгляд на подразумеваемую волатильность и пут/колл как фон для акций.</li>
+      <li><b>Диск</b> — освободить место под контур (архив минуток и рендеров на Я.Диск).</li>
+      <li><b>Шумовая проверка признаков</b> — добавить усреднение по месяцам и месячный бутстрап ко всем принятым признакам модели (урок H99.2).</li>
+      <li>Модель H105 — в начале января переобучить на новом месяце (перед этим пересобрать базу сигналов).</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">где всё лежит</div>
+  <h2>Файлы недели</h2>
+  <table class="sm">
+    <tr><td class="d">H105</td><td><code>docs/results/h105_stops.md</code>, контур <code>scripts/h105_live.py</code>, журнал бумаги <code>reports/live/h105_paper.csv</code></td></tr>
+    <tr><td class="d">Канал Вади</td><td><code>reports/h78_paid/</code> (не в git), страница со сделками <code>reports/ask_calc/h78_paid_trades.html</code></td></tr>
+    <tr><td class="d">Газпромбанк</td><td><code>docs/results/h78/h78_gpb_trades.md</code> и <code>.csv</code></td></tr>
+    <tr><td class="d">H99.2</td><td><code>docs/results/h99_2_shelves.md</code>, <code>h99_2_features.md</code>, страница <code>docs/results/h99_2/levels2.html</code></td></tr>
+    <tr><td class="d">H95</td><td><code>docs/results/h95_patterns.md</code>, эксперимент S68 в журнале</td></tr>
+    <tr><td class="d">Опционы</td><td>Я.Диск: <code>forexmodel/опционы/&lt;год&gt;/&lt;дата&gt;/</code>, скрипт <code>scripts/options_rec.py</code></td></tr>
+    <tr><td class="d">Созвон 07.12</td><td><code>docs/meetings/2026-12-07_timur.md</code></td></tr>
+    <tr><td class="d">Банк</td><td>https://claude.ai/artifact/QkKUwLx2zAQ8X5CZypbU6f</td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 11 · 08.12–14.12.2026</span><span>13</span></div>
+</section>
+</body></html>
