@@ -49,5 +49,7 @@ echo "--- код $?"
 # 3. итог → GitHub (только папка bank_sync в ветке bank-sync)
 if [ -n "$(git -C "$WT" status --porcelain bank_sync)" ]; then
   git -C "$WT" add bank_sync && git -C "$WT" commit -q -m "bank-sync: итог $TODO с сервера $(date '+%F %H:%M')" \
-    && git -C "$WT" push -q origin bank-sync && echo "итог $TODO отправлен в ветку bank-sync"
+    && { git -C "$WT" push -q origin bank-sync 2>/dev/null \
+         || { git -C "$WT" pull -q --rebase origin bank-sync && git -C "$WT" push -q origin bank-sync; }; } \
+    && echo "итог $TODO отправлен в ветку bank-sync"   # пока считали, в ветку могли запушить облако или правка из чата
 fi
