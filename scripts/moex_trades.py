@@ -1,15 +1,20 @@
-"""Сделки Мосбиржи текущего торгового дня с направлением (ISS, бесплатно, задержка 15 мин) → по дням на Яндекс Диск.
+"""Сделки Мосбиржи текущего торгового дня с направлением (ISS, бесплатно, задержка 15 мин) → сразу на Яндекс Диск.
 
 Историю сделок биржа бесплатно не отдаёт — только сделки текущего дня, а лента Т-Инвестиций (GetLastTrades) — только за
 последний час (проверено 23.10 и 09.11). Лента ALGOPACK на Диске («обезличенные сделки») кончается 06.04.2026. Поэтому
 свежую ленту копим сами (созвон 09.11, решение Дениса): каждые 15 минут дозабираем новые сделки по номеру
-(tradeno + next_trade, без повторной загрузки дня), а законченные дни уходят на Диск.
+(tradeno + next_trade, без повторной загрузки дня).
 
-  * горячий день — data/raw/moex_trades/<бумага>/<дата>.csv (дописывается; дубли по TRADENO не попадают);
-  * законченный день (дата раньше сегодняшней по Москве) → свёртка agg/<дата>.json (часовые свечи и объём покупок /
-    продаж по рублю цены — её читает страница H84 «Объём по уровням LKOH» и разборы ленты), затем
-    yadisk:forexmodel/лента ISS/<бумага>/<год>/<дата>.csv.gz через rclone copyto (API, сверка хэша); после загрузки
-    сырой файл на сервере удаляется, учёт — reports/live/yadisk_trades_manifest.json. Сбой — уведомление в группу.
+С 17.12 на сервере ничего не копится (раньше день дописывался в горячий файл, и при полном диске 15.12 в нём остались
+обрезанные строки — выгрузка встала на сутки):
+  * каждый запуск — новые сделки отдельным куском yadisk:forexmodel/лента ISS/<бумага>/<год>/части/<дата>/
+    <первая>-<последняя сделка>.csv.gz: кусок пишется атомарно в очередь data/raw/moex_trades/.spool и одним
+    rclone move уходит на Диск (Яндекс не умеет дописывать в файл — поэтому куски, а не один файл); нет сети —
+    кусок ждёт в очереди до следующего запуска;
+  * законченный день (с 01:00 по Москве следующего дня) — куски с Диска → один <бумага>/<год>/<дата>.csv.gz, куски
+    удаляются, на сервере остаётся только свёртка agg/<дата>.json (часовые свечи и объём покупок / продаж по рублю
+    цены — её читает страница H84 «Объём по уровням LKOH» и разборы ленты). Учёт (номер последней сделки, открытые
+    дни, собранные дни) — reports/live/yadisk_trades_manifest.json. Сбой — уведомление в исследовательский чат.
 
 Дата — календарная (TRADEDATE): сделки сессии выходного дня биржа относит к торговому дню понедельника, а здесь они
 лежат в своих днях. Колонки: TRADENO, TRADEDATE, TRADETIME, PRICE, QUANTITY, BUYSELL (инициатор: B / S),
@@ -18,15 +23,15 @@ TRADINGSESSION, TRADE_SESSION_DATE.
 cron (часы сервера +05): каждые 15 минут, мимо почасового контура в :00
     5,20,35,50 * * * *  /home/dev/forexmodel/scripts/queues/moex_trades_nightly.sh
 
-    python scripts/moex_trades.py                 # все бумаги контура: дозабрать сделки, выгрузить законченные дни
+    python scripts/moex_trades.py                 # все бумаги контура: дозабрать сделки, куски на Диск, собрать дни
     python scripts/moex_trades.py LKOH SBER       # только эти
-    python scripts/moex_trades.py --no-upload     # без выгрузки на Диск
+    python scripts/moex_trades.py --no-upload     # только в очередь, на Диск не отправлять
 """
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -41,6 +46,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "raw" / "moex_trades"
+SPOOL = OUT / ".spool"  # очередь кусков на отправку (дерево как на Диске)
 MANIFEST = ROOT / "reports" / "live" / "yadisk_trades_manifest.json"
 RCLONE = Path.home() / "bin" / "rclone"
 REMOTE = "yadisk:forexmodel/лента ISS"
@@ -105,76 +111,127 @@ def aggregate(day: pd.DataFrame) -> dict:
             "trades": int(len(d)), "undirected": int((~d["BUYSELL"].isin(["B", "S"])).sum())}
 
 
-def last_tradeno(base: Path, manifest: dict) -> int | None:
-    """Номер последней сохранённой сделки (номера растут сквозь дни): по горячему файлу, а после выгрузки дня — по
-    манифесту, иначе сразу после полуночи ISS отдал бы вчерашний день заново."""
-    known = [manifest.get(base.name, {}).get("_last_tradeno") or 0]
-    files = sorted(base.glob("*.csv"))
-    if files:
-        tail = pd.read_csv(files[-1], usecols=["TRADENO"])["TRADENO"]
-        known.append(int(tail.max()) if len(tail) else 0)
-    return max(known) or None
+def atomic_write(path: Path, write) -> None:
+    """Запись через временный файл и переименование: при полном диске (15.12) не остаётся обрезанного файла —
+    либо старый, либо новый целиком."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        write(tmp)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
-def migrate_gz(base: Path) -> None:
-    """Сырые дни старого формата (<дата>.csv.gz, собирались целиком) → горячий .csv, чтобы выгрузка шла одним путём."""
-    for gz in base.glob("*.csv.gz"):
-        plain = gz.with_suffix("")
-        if not plain.exists():
-            with gzip.open(gz, "rt") as src, open(plain, "w") as dst:
-                shutil.copyfileobj(src, dst)
-        gz.unlink()
+def save_manifest(manifest: dict) -> None:
+    atomic_write(MANIFEST, lambda p: p.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8"))
+
+
+def rclone(*args: str, timeout: int = 1800) -> subprocess.CompletedProcess:
+    return subprocess.run([str(RCLONE), *args, "--stats", "0", "--retries", "3"], check=True, capture_output=True,
+                          text=True, timeout=timeout)
+
+
+def part_rel(secid: str, date: str, part: pd.DataFrame) -> str:
+    """Путь куска на Диске (и в очереди SPOOL): номера первой и последней сделки — повтор не плодит дублей."""
+    return f"{secid}/{date[:4]}/части/{date}/{int(part['TRADENO'].min())}-{int(part['TRADENO'].max())}.csv.gz"
+
+
+def spool_part(secid: str, date: str, part: pd.DataFrame, manifest: dict) -> None:
+    """Кусок сделок → очередь на отправку (gzip, атомарно); день помечается открытым."""
+    part = part.sort_values("TRADENO")
+    atomic_write(SPOOL / part_rel(secid, date, part),
+                 lambda p: part.to_csv(p, index=False, compression={"method": "gzip"}))
+    m = manifest.setdefault(secid, {})
+    m["_last_tradeno"] = max(int(m.get("_last_tradeno") or 0), int(part["TRADENO"].max()))
+    if date not in m.setdefault("_open", []):
+        m["_open"].append(date)
+
+
+def migrate_hot(secid: str, manifest: dict) -> None:
+    """Горячие файлы старой схемы (<дата>.csv / .csv.gz, дописывались на сервере) → куски в очередь, файл удалить."""
+    base = OUT / secid
+    for f in sorted([*base.glob("*.csv"), *base.glob("*.csv.gz")]):
+        day = pd.read_csv(f, dtype={"TRADINGSESSION": str}, on_bad_lines="skip")
+        if len(day):
+            spool_part(secid, f.name[:10], day.drop_duplicates("TRADENO"), manifest)
+        f.unlink()
 
 
 def collect(secid: str, manifest: dict, board: str = "TQBR") -> int:
-    base = OUT / secid
-    base.mkdir(parents=True, exist_ok=True)
-    migrate_gz(base)
-    after = last_tradeno(base, manifest)
+    """Новые сделки по номеру → по куску на каждый календарный день в очередь отправки."""
+    migrate_hot(secid, manifest)
+    after = manifest.get(secid, {}).get("_last_tradeno") or None
     new = fetch(secid, board, after)
     if after is not None and not new.empty:
         new = new[new["TRADENO"] > after]
     if new.empty:
         return 0
-    for date, part in new.groupby("TRADEDATE"):
-        raw = base / f"{date}.csv"
-        part.sort_values("TRADENO").to_csv(raw, mode="a", header=not raw.exists(), index=False)
+    for date, part in new.drop_duplicates("TRADENO").groupby("TRADEDATE"):
+        spool_part(secid, date, part, manifest)
+    save_manifest(manifest)  # после каждой бумаги: номер сделки не откатится, если упадёт следующая
     return len(new)
 
 
-def finished_days(today: str) -> list[tuple[str, Path]]:
-    """Горячие файлы дней раньше сегодняшнего (по Москве): сессия кончилась, хвост уже дозабран."""
-    return [(p.parent.name, p) for p in sorted(OUT.glob("*/*.csv")) if p.stem < today]
+def push_spool() -> None:
+    """Очередь → Диск одним вызовом rclone move: отправленное удаляется с сервера, неотправленное ждёт повтора."""
+    if any(SPOOL.rglob("*.csv.gz")):
+        rclone("move", str(SPOOL), REMOTE, "--include", "*.csv.gz", "--delete-empty-src-dirs")
 
 
-def upload_day(secid: str, raw: Path, manifest: dict) -> None:
-    """Законченный день: свёртка → .csv.gz на Диск → сырой файл с сервера удалить."""
-    date = raw.stem
-    day = pd.read_csv(raw, dtype={"TRADINGSESSION": str}).drop_duplicates("TRADENO").sort_values("TRADENO")
-    (raw.parent / "agg").mkdir(exist_ok=True)
-    (raw.parent / "agg" / f"{date}.json").write_text(json.dumps(aggregate(day), ensure_ascii=False,
-                                                                separators=(",", ":")), encoding="utf-8")
-    gz = raw.with_name(f"{date}.csv.gz")
-    day.to_csv(gz, index=False, compression="gzip")
+def finish_day(secid: str, date: str, manifest: dict) -> None:
+    """Законченный день: куски с Диска (+ файл дня, если он уже есть) → один <дата>.csv.gz, свёртка agg/<дата>.json,
+    куски на Диске удалить. На сервере остаётся только свёртка."""
+    year_dir = f"{REMOTE}/{secid}/{date[:4]}"
+    tmp = OUT / ".tmp" / f"{secid}_{date}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
     try:
-        subprocess.run([str(RCLONE), "copyto", str(gz), f"{REMOTE}/{secid}/{date[:4]}/{date}.csv.gz", "--stats", "0",
-                        "--retries", "3"], check=True, capture_output=True, text=True, timeout=1800)
+        rclone("copy", f"{year_dir}/части/{date}", str(tmp / "parts"))
+        if f"{date}.csv.gz" in rclone("lsf", year_dir, "--files-only", "--include", f"{date}.csv.gz").stdout.split():
+            rclone("copyto", f"{year_dir}/{date}.csv.gz", str(tmp / "parts" / "_day.csv.gz"))
+        files = sorted((tmp / "parts").glob("*.csv.gz"))
+        if not files:
+            raise RuntimeError("на Диске нет кусков дня")
+        day = (pd.concat([pd.read_csv(f, dtype={"TRADINGSESSION": str}) for f in files], ignore_index=True)
+               .drop_duplicates("TRADENO").sort_values("TRADENO"))
+        atomic_write(OUT / secid / "agg" / f"{date}.json",
+                     lambda p: p.write_text(json.dumps(aggregate(day), ensure_ascii=False, separators=(",", ":")),
+                                            encoding="utf-8"))
+        gz = tmp / f"{date}.csv.gz"
+        day.to_csv(gz, index=False, compression="gzip")
+        rclone("copyto", str(gz), f"{year_dir}/{date}.csv.gz")
+        rclone("purge", f"{year_dir}/части/{date}")
     finally:
-        gz.unlink(missing_ok=True)
+        shutil.rmtree(tmp, ignore_errors=True)
     m = manifest.setdefault(secid, {})
-    m["_last_tradeno"] = max(int(m.get("_last_tradeno") or 0), int(day["TRADENO"].max()))
+    m["_open"] = [d for d in m.get("_open", []) if d != date]
     m[date] = {"trades": int(len(day)), "undirected": int((~day["BUYSELL"].isin(["B", "S"])).sum()),
-                                            "uploaded": pd.Timestamp.now().isoformat(timespec="seconds")}
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-    raw.unlink()
+               "uploaded": pd.Timestamp.now().isoformat(timespec="seconds")}
+    save_manifest(manifest)
+
+
+def days_to_finish(manifest: dict, now_msk: pd.Timestamp) -> list[tuple[str, str]]:
+    """Открытые дни раньше сегодняшнего, когда сессия точно кончилась и хвост (ISS с задержкой 15 мин) дозабран —
+    с 01:00 по Москве следующего дня — и все куски дня уже на Диске (в очереди ничего не ждёт)."""
+    today = now_msk.strftime("%Y-%m-%d")
+    out = []
+    for secid, m in manifest.items():
+        if not isinstance(m, dict):
+            continue
+        for date in m.get("_open", []):
+            ready = date < today and now_msk >= pd.Timestamp(date, tz="Europe/Moscow") + pd.Timedelta("25h")
+            pending = SPOOL / secid / date[:4] / "части" / date
+            if ready and not any(pending.glob("*.csv.gz")):
+                out.append((secid, date))
+    return sorted(out)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("secids", nargs="*", default=SECIDS)
     ap.add_argument("--board", default="TQBR")
-    ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--no-upload", action="store_true", help="только собрать в очередь, на Диск не отправлять")
     a = ap.parse_args(argv)
     errors = []
     got = {}
@@ -186,14 +243,18 @@ def main(argv=None) -> int:
             errors.append(f"{s}: сбор — {str(e)[:150]}")
     print("[сбор] " + (", ".join(f"{k} +{v}" for k, v in got.items() if v) or "новых сделок нет"), flush=True)
     if not a.no_upload:
-        today = pd.Timestamp.now(tz="Europe/Moscow").strftime("%Y-%m-%d")
-        for secid, raw in finished_days(today):
+        try:
+            push_spool()
+        except Exception as e:  # noqa: BLE001  — куски остаются в очереди на сервере, повтор через 15 минут
+            msg = e.stderr.strip().splitlines()[-1] if isinstance(e, subprocess.CalledProcessError) and e.stderr else str(e)
+            errors.append(f"отправка кусков на Диск — {msg[:150]}")
+        for secid, date in days_to_finish(manifest, pd.Timestamp.now(tz="Europe/Moscow")):
             try:
-                upload_day(secid, raw, manifest)
-                print(f"[Диск] {secid} {raw.stem}: выгружено", flush=True)
-            except Exception as e:  # noqa: BLE001  — сырой день остаётся на сервере, повтор через 15 минут
+                finish_day(secid, date, manifest)
+                print(f"[Диск] {secid} {date}: день собран", flush=True)
+            except Exception as e:  # noqa: BLE001  — куски остаются на Диске, повтор через 15 минут
                 msg = e.stderr.strip().splitlines()[-1] if isinstance(e, subprocess.CalledProcessError) and e.stderr else str(e)
-                errors.append(f"{secid} {raw.stem}: выгрузка — {msg[:150]}")
+                errors.append(f"{secid} {date}: сборка дня — {msg[:150]}")
     for e in errors:
         print(e, file=sys.stderr, flush=True)
     alert(errors, manifest)
@@ -208,11 +269,10 @@ def alert(errors: list[str], manifest: dict) -> None:
     if last and pd.Timestamp.now() - pd.Timestamp(last) < pd.Timedelta("6h"):
         return
     import notify
-    notify.send("⚠️ Лента сделок Мосбиржи (сбор каждые 15 мин, выгрузка на Яндекс Диск):\n" + "\n".join(errors[:10])
-                + "\nНевыгруженные дни лежат на сервере, повтор — автоматически.", channel="research")
+    notify.send("⚠️ Лента сделок Мосбиржи (сбор каждые 15 мин, куски сразу на Яндекс Диск):\n" + "\n".join(errors[:10])
+                + "\nНеотправленное ждёт в очереди на сервере, повтор — автоматически.", channel="research")
     manifest["_alert"] = pd.Timestamp.now().isoformat(timespec="seconds")
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    save_manifest(manifest)
 
 
 if __name__ == "__main__":

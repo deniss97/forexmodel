@@ -337,7 +337,7 @@ def status_text(cfg: dict) -> str:
 
 def balance_text(cfg: dict) -> str:
     api, _ = broker(cfg)
-    uids = json.loads((OUT / "uids.json").read_text()) if (OUT / "uids.json").exists() else {}
+    uids = la.load_uids()
     back = {u: t for t, u in uids.items()}
     lines = [f"💰 Т-Инвестиции{' — ПЕСОЧНИЦА' if api.sandbox else ''}"]
     for a in api.accounts():

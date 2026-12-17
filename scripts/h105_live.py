@@ -213,17 +213,25 @@ def load_state() -> dict:
 
 
 def save_state(s: dict) -> None:
-    STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    tmp = STATE.with_name(STATE.name + ".tmp")   # атомарно: полный диск 11.12 оставил файл пустым
+    tmp.write_text(json.dumps(s, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    tmp.replace(STATE)
+
+
+JOURNAL_COLS = ["tk", "t_sig", "k_atr", "src", "p_model", "thr", "t_in", "entry", "target", "stop", "t_out", "px_out",
+                "why", "ret_pct", "rub"]
 
 
 def journal(row: dict) -> None:
+    """Строка журнала всегда в полной шапке: пропуск без цен и закрытая сделка — одни колонки (17.12 шапка взялась
+    с первой строки-пропуска, и строка сделки вышла длиннее шапки)."""
     new = not JOURNAL.exists()
-    pd.DataFrame([row]).to_csv(JOURNAL, mode="a", header=new, index=False)
+    pd.DataFrame([row]).reindex(columns=JOURNAL_COLS).to_csv(JOURNAL, mode="a", header=new, index=False)
 
 
 def say(text: str) -> None:
     import notify
-    if not notify.send(text, channel="research"):
+    if not notify.send(text, channel="trade"):  # основной чат (решение Дениса 17.12; до этого — исследовательский)
         log("чат: не доставлено")
 
 
@@ -282,7 +290,7 @@ def run() -> None:
         TODAY = dict(ex.map(fetch, files))
     for tk, f in files.items():
         today = TODAY.get(tk)
-        if today is None:
+        if today is None or not len(today):   # до открытия сессии (утро выходных) минуток ещё нет — пустая таблица ломала тип времени
             continue
         past = past_days(tk, f, day)
         d = pd.concat([past, today]).drop_duplicates("time", keep="last").sort_values("time").reset_index(drop=True)

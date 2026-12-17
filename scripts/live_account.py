@@ -392,6 +392,22 @@ def account_id(api, want: str | None) -> str:
     return next((a for a in accs if want and str(a).endswith(str(want))), accs[0])
 
 
+def load_uids() -> dict:
+    """Кеш «тикер → uid брокера» (reports/live/uids.json). Пустой или битый файл — пустой кеш: он заполнится из API
+    (15.12 полный диск обнулил файл, и с 16.12 счёт не видел брокера, а /баланс в боте падал)."""
+    try:
+        return json.loads((OUT / "uids.json").read_text()) or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_uids(uids: dict) -> None:
+    """Атомарно: при полном диске остаётся старый файл, а не пустой."""
+    tmp = OUT / "uids.json.tmp"
+    tmp.write_text(json.dumps(uids, ensure_ascii=False, indent=1))
+    tmp.replace(OUT / "uids.json")
+
+
 def broker_view(lots: dict, want: str | None = None, sandbox: bool = False) -> dict | None:
     """Бумаги на счёте (тикер → штук) и рубли; {"ошибка": …} — нет токена или сбой (контур работает и без этого)."""
     try:
@@ -399,11 +415,11 @@ def broker_view(lots: dict, want: str | None = None, sandbox: bool = False) -> d
 
         api = TInvest(sandbox=sandbox)
         acc = account_id(api, want)
-        uids = json.loads((OUT / "uids.json").read_text()) if (OUT / "uids.json").exists() else {}
+        uids = load_uids()
         for t in lots:
             if t not in uids:
                 uids[t] = api.share(t).uid
-        (OUT / "uids.json").write_text(json.dumps(uids, ensure_ascii=False, indent=1))
+        save_uids(uids)
         held = api.positions(acc)
         back = {u: t for t, u in uids.items()}
         return {"бумаги": {back[u]: q for u, q in held.items() if u in back and q}, "рубли": float(api.money(acc))}
@@ -432,7 +448,7 @@ def broker_exit_prices(want: str | None = None, sandbox: bool = False, path: Pat
 
         api = TInvest(sandbox=sandbox)
         acc = account_id(api, want)
-        uids = json.loads((OUT / "uids.json").read_text())
+        uids = load_uids()
         start = pd.to_datetime(t.loc[need, "исполнено_в"].fillna(t.loc[need, "вход_в"])).min() - pd.Timedelta(hours=4)
         ops = api.operations(acc, start, pd.Timestamp.now("UTC").tz_localize(None))
     except Exception:
@@ -472,7 +488,9 @@ def load_state() -> dict:
 
 
 def save_state(st: dict) -> None:
-    STATE.write_text(json.dumps(st, ensure_ascii=False, default=str, indent=1), encoding="utf-8")
+    tmp = STATE.with_name(STATE.name + ".tmp")   # атомарно: полный диск 11.12 оставил файл пустым
+    tmp.write_text(json.dumps(st, ensure_ascii=False, default=str, indent=1), encoding="utf-8")
+    tmp.replace(STATE)
 
 
 def append_csv(path: Path, rows: list[dict]) -> None:
