@@ -1,4 +1,4 @@
-"""H105 на бумаге (решение Дениса 10.12.2026): «H96 1.5 ATR всегда + 1.0 ATR по модели», стоп 4 %, без заявок.
+"""H105 (решение Дениса 10.12.2026 — на бумаге, 18.12 — на деньги): «H96 1.5 ATR всегда + 1.0 ATR по модели», стоп 4 %.
 
 Правило — то же, что в исследовании (scripts/h96_2_crash_buy.py, h105_more.py, h105_stops.py):
   * обвал — падение на ≥ 1.0 дневного ATR (14 прошлых дней, минутки с поправкой на дивиденды) за 120 минут: от закрытия
@@ -15,7 +15,7 @@
 закрытым часам до сигнала, рынок по 19 бумагам, дивиденды, фигуры, идеи Газпромбанка; FUTOI в контуре нет (пусто).
 
     h105_live.py train     # 5 моделей + порог → data/derived/h105_live/model/ (раз в месяц)
-    h105_live.py run       # каждую минуту (cron): детектор, решения, бумажные сделки, сообщения в чат
+    h105_live.py run       # раз в 2 минуты (cron): детектор, решения, сделки стратегии, покупка и продажа на счёте, чат
     h105_live.py status    # что открыто и итог бумаги
 
 Журнал — reports/live/h105_paper.csv, состояние — reports/live/h105_state.json, лог — reports/live/logs/h105-<месяц>.log.
@@ -235,6 +235,111 @@ def say(text: str) -> None:
         log("чат: не доставлено")
 
 
+# ------------------------------------------------------------------------------------------- счёт (деньги, 18.12)
+# Сделки стратегии выше — расчёт по минуткам (журнал h105_paper.csv); на счёт они идут тем же путём, что S42 в mode: auto:
+# позиция «H105» в account_state.json → live_bot.do_open (лимит не дороже цены + max_slippage_pct, стоп −4 % у брокера) и
+# live_bot.do_close (снять стопы, продать по рынку). Деньги — h105_budget сверх capital, одна позиция на бумагу на весь
+# счёт; выход — когда стратегия вышла по цели или стопу, и в 23:40 (вечерняя сессия кончается в 23:50 — по рынку позже
+# не продать). Остановить — /strategy H105 off или стоп-кран.
+DAY_CLOSE = pd.Timestamp("23:40").time()
+LAST_ENTRY = pd.Timestamp("23:30").time()
+
+
+def account_cfg() -> dict:
+    import yaml
+    return yaml.safe_load((ROOT / "configs" / "account.yaml").read_text(encoding="utf-8"))
+
+
+def account_positions() -> list[dict]:
+    import live_account as la
+    with la.state_lock():
+        return [p for p in la.load_state()["позиции"] if p["стратегия"] == "H105"]
+
+
+def account_open(pos: dict, nm: pd.Timestamp) -> str:
+    """Сигнал стратегии → покупка на счёт. Возвращает строку для сообщения о входе: что делаем со счётом."""
+    import live_account as la
+    import live_bot
+    cfg = account_cfg()
+    on = (cfg.get("strategies") or {}).get("H105")
+    budget = float(cfg.get("h105_budget") or 0)
+    disabled = set(json.loads(la.STRATEGY_STOP.read_text())) if la.STRATEGY_STOP.exists() else set()
+    lots = {k: v["lot"] for k, v in json.loads((ROOT / cfg["lots_file"]).read_text()).items()}
+    tk, price = pos["tk"], float(pos["entry"])
+    with la.state_lock():
+        st = la.load_state()
+        mine = [p for p in st["позиции"] if p["стратегия"] == "H105"]
+        cash = budget - sum(p["сумма"] for p in mine)
+        lot = int(lots.get(tk, 1))
+        cost = lot * price
+        n = int(min(float(cfg["slot"]), cash) // cost) if cash > 0 else 0
+        if n == 0 and cfg.get("lot_over_slot", True) and cash >= cost:
+            n = 1
+        reason = None
+        if not on or on == "off" or budget <= 0:
+            reason = "H105 на счёт выключена (/strategy H105 on)"
+        elif bool(cfg.get("stop")) or la.STOP_FILE.exists():
+            reason = "стоп-кран"
+        elif "H105" in disabled:
+            reason = "стратегия остановлена сверкой"
+        elif not cfg.get("weekends", True) and nm.weekday() >= 5:
+            reason = "выходные: торги выходного дня на счёт не берём"
+        elif nm.time() >= LAST_ENTRY:
+            reason = "поздно: позицию пришлось бы закрыть в 23:40"
+        elif any(p["бумага"] == tk for p in st["позиции"]):
+            reason = "бумага уже в позиции на счёте"
+        elif n == 0:
+            reason = f"не хватает бюджета H105: лот {cost:,.0f} ₽, свободно {cash:,.0f} ₽ из {budget:,.0f}".replace(",", " ")
+        if reason:
+            la.append_csv(la.ALT, [{"стратегия": "H105", "бумага": tk, "вход_в": pos["t_in"], "цена": price, "стоп": pos["stop"],
+                                    "срок": None, "причина": reason, "запуск": nm}])
+            return f"На счёт не берём: {reason}."
+        p = {"стратегия": "H105", "бумага": tk, "вход_в": pd.Timestamp(pos["t_in"]), "цена": price, "стоп": float(pos["stop"]),
+             "срок": pd.Timestamp.combine(nm.date(), DAY_CLOSE), "активация": None, "отступ": None, "лоты": n, "лот": lot,
+             "штук": n * lot, "сумма": n * cost, "стоп стратегии": float(pos["stop"]), "статус": "к исполнению", "назначено": nm,
+             "цель": float(pos["target"])}
+        st["позиции"].append(p)
+        la.save_state(st)
+    key = la.pid(p)
+    try:
+        live_bot.do_open(la.GroupSay(), key, "автоматически (H105)")
+    except Exception as e:  # noqa: BLE001
+        say(f"❌ H105 {tk}: покупка не удалась — {str(e)[:300]}")
+    with la.state_lock():                       # не купилось (цена ушла выше допуска) — за сигналом не гонимся
+        st = la.load_state()
+        q = live_bot.find(st, key)
+        if q is not None and q.get("статус") == "к исполнению":
+            st["позиции"] = [x for x in st["позиции"] if la.pid(x) != key]
+            la.save_state(st)
+            la.append_csv(la.ALT, [{"стратегия": "H105", "бумага": tk, "вход_в": p["вход_в"], "цена": price, "стоп": p["стоп"],
+                                    "срок": p["срок"], "причина": "не исполнено: " + str(q.get("ошибка") or "")[:150], "запуск": nm}])
+            say(f"⏹ H105 {tk}: позиция не открыта, сигнал снят — за ценой не гонимся.")
+    return f"На счёт: покупаю {n * lot} шт. ({n} лот.) ≈ {n * cost:,.0f} ₽ из бюджета H105.".replace(",", " ")
+
+
+def account_close(tk: str | None, why: str) -> None:
+    """Закрыть позиции H105 на счёте (tk=None — все): снять стопы и продать по рынку (live_bot.do_close). Стоп у брокера
+    уже сработал — do_close это увидит, снимет оставшиеся заявки и закроет позицию в счёте."""
+    import live_account as la
+    import live_bot
+    tries_f = DER / "close_tries.json"                     # не больше 3 попыток в день на позицию: иначе раз в 2 мин «❌»
+    today = str(now_msk().date())
+    tries = json.loads(tries_f.read_text()) if tries_f.exists() else {}
+    tries = {k: v for k, v in tries.items() if v.get("day") == today}
+    for p in account_positions():
+        if (tk is None or p["бумага"] == tk) and p.get("статус") == "открыта":
+            k = la.pid(p)
+            if tries.get(k, {}).get("n", 0) >= 3:
+                continue
+            tries[k] = {"day": today, "n": tries.get(k, {}).get("n", 0) + 1}
+            DER.mkdir(parents=True, exist_ok=True)
+            tries_f.write_text(json.dumps(tries))
+            try:
+                live_bot.do_close(la.GroupSay(), la.pid(p), "автоматически (H105)", why=why)
+            except Exception as e:  # noqa: BLE001
+                say(f"❌ H105 {p['бумага']}: продать не удалось — {str(e)[:300]}. Закройте вручную: /close {p['бумага']}")
+
+
 # ------------------------------------------------------------------------------------------- шаг
 def detect(d: pd.DataFrame, atr: float, day: pd.Timestamp) -> list[dict]:
     """Сигналы сегодняшнего дня (те же условия, что h96_2 events, с k = 1.0); i — индекс минуты сигнала."""
@@ -271,6 +376,15 @@ def run() -> None:
     if not (pd.Timestamp("06:55").time() <= nm.time() <= pd.Timestamp("23:58").time()):
         return
     day = nm.normalize()
+    try:                                                     # счёт: конец дня (23:40–23:47) и позиции прошлых дней (с 07:05)
+        if DAY_CLOSE <= nm.time() <= pd.Timestamp("23:47").time():
+            account_close(None, "конец дня")
+        elif nm.time() >= pd.Timestamp("07:05").time():
+            for p in account_positions():
+                if pd.Timestamp(p["вход_в"]).normalize() < day:
+                    account_close(p["бумага"], "позиция прошлого дня")
+    except Exception as e:  # noqa: BLE001
+        log("счёт: закрытие", e)
     st = load_state()
     api = TInvest(sandbox=False)
     files = src_files()
@@ -321,8 +435,13 @@ def run() -> None:
         ret = (px / p["entry"] - 1) * 100 - 2 * COST
         rub = SLOT * ret / 100
         journal({**p, "t_out": str(tout), "px_out": round(px, 4), "why": why, "ret_pct": round(ret, 3), "rub": round(rub, 1)})
-        say(f"📝 H105 бумага — ВЫХОД {p['tk']}: {why}, {px:g} (вход {p['entry']:g}) → {ret:+.2f}% ≈ {rub:+.0f} ₽ на 5 тыс.")
+        say(f"📝 H105 — ВЫХОД стратегии {p['tk']}: {why}, {px:g} (вход {p['entry']:g}) → {ret:+.2f}% ≈ {rub:+.0f} ₽ на 5 тыс. "
+            f"(расчёт по минуткам)")
         log("выход", p["tk"], why, round(ret, 3))
+        try:
+            account_close(p["tk"], why)                       # на счёте: продать (стоп у брокера мог уже сработать)
+        except Exception as e:  # noqa: BLE001
+            log("счёт: выход", p["tk"], e)
     st["open"] = still
     # 2) новые сигналы
     for tk, d in D.items():
@@ -366,12 +485,20 @@ def run() -> None:
                 pos = {**base, "t_in": str(t_in), "entry": entry, "target": round((s["p0"] + s["c"]) / 2, 4),
                        "stop": round(entry * (1 - STOP_PCT / 100), 4)}
                 st["open"].append(pos)
-                say(f"📝 H105 бумага — ВХОД {tk}: обвал {s['k']:.2f} ATR за 120 мин ({s['p0']:g} → {s['c']:g}), {src}{ptxt}. "
-                    f"Покупка ≈ {entry:g}, цель {pos['target']:g}, стоп {pos['stop']:g} (−4%), иначе выход на закрытии дня.")
+                save_state(st)                                # до покупки: при сбое на счёте сигнал не повторится
+                say(f"📉 H105 — ВХОД {tk}: обвал {s['k']:.2f} ATR за 120 мин ({s['p0']:g} → {s['c']:g}), {src}{ptxt}. "
+                    f"Покупка ≈ {entry:g}, цель {pos['target']:g}, стоп {pos['stop']:g} (−4%), иначе выход в конце дня.")
                 log("вход", key, src, p_model)
+                try:
+                    acc = account_open(pos, nm)
+                except Exception as e:  # noqa: BLE001
+                    acc = f"На счёт не берём: ошибка — {str(e)[:200]}."
+                if acc.startswith("На счёт не берём"):
+                    say(f"ℹ️ H105 {tk}: {acc}")
+                log("счёт:", acc)
             else:
                 journal({**base, "t_in": None, "why": reason or "модель против"})
-                say(f"📝 H105 бумага — ПРОПУСК {tk}: обвал {s['k']:.2f} ATR{ptxt} — {reason or 'модель против'}.")
+                say(f"📝 H105 — ПРОПУСК {tk}: обвал {s['k']:.2f} ATR{ptxt} — {reason or 'модель против'}.")
                 log("пропуск", key, reason or "модель против", p_model)
     st["seen"] = st["seen"][-500:]
     st["last_run"] = str(nm)

@@ -107,6 +107,7 @@ def allowed_stocks(cfg: dict, lots: dict) -> dict[str, list[str]]:
 # ---------------------------------------------------------------- сигналы и позиции стратегий
 
 TRIAL = "P42"                       # проба: правило S42 с порогом входа ниже (созвон 04.11)
+H105 = "H105"                       # «обвал + модель» (18.12): позиции открывает и закрывает scripts/h105_live.py, деньги — h105_budget
 TRIAL_STATE = OUT / "trial_state.json"
 
 
@@ -183,9 +184,10 @@ def allocate(signals: list[dict], positions: list[dict], cfg: dict, lots: dict, 
     """Какие сигналы берём на счёт: (взятые с лотами, суммой и стопом; не взятые — с причиной). fixed_lots (29.10, Денис):
     по этим бумагам всегда ровно столько лотов, сколько бы ни стоил лот относительно слота (LKOH — 1 лот ≈ 6 тыс. ₽ при
     слоте 5 тыс.); пока такой бумаги нет в позиции, деньги на неё зарезервированы (prices — последние цены)."""
-    cash = cfg["capital"] - sum(p["сумма"] for p in positions)
-    held = {p["бумага"] for p in positions}
-    free = cfg["max_positions"] - len(positions)
+    own = [p for p in positions if p["стратегия"] != H105]   # H105 — на своих деньгах (h105_budget), слоты и capital не занимает
+    cash = cfg["capital"] - sum(p["сумма"] for p in own)
+    held = {p["бумага"] for p in positions}                  # но бумага, занятая H105, для других стратегий занята
+    free = cfg["max_positions"] - len(own)
     rank = {s: k for k, s in enumerate(cfg.get("priority", []))}
     fixed = {k.upper(): int(v) for k, v in (cfg.get("fixed_lots") or {}).items()}
     take, alt = [], []
@@ -236,6 +238,9 @@ def exits(positions: list[dict], s42: dict, it: dict, trial: dict | None = None)
     """Позиции счёта → (ещё открытые с текущим стопом стратегии, закрытые с причиной и ценой выхода)."""
     still, closed = [], []
     for p in positions:
+        if p["стратегия"] == H105:            # выходы H105 (цель, стоп, конец дня) ведёт scripts/h105_live.py
+            still.append(p)
+            continue
         if p["стратегия"] in ("S42", TRIAL):
             q = (s42 if p["стратегия"] == "S42" else (trial or {})).get(p["бумага"])
             same = q is not None and q.get("вход") == p["вход_в"]
@@ -256,6 +261,17 @@ def exits(positions: list[dict], s42: dict, it: dict, trial: dict | None = None)
 
 def f(x, d=2) -> str:
     return "—" if x is None else f"{x:,.{d}f}".replace(",", " ")
+
+
+def money_line(positions: list[dict], cfg: dict, head: str = "") -> str:
+    """Деньги стратегий: S42/S46/S48 — из capital и max_positions, H105 — из своего h105_budget (18.12)."""
+    own = [p for p in positions if p["стратегия"] != H105]
+    h = [p for p in positions if p["стратегия"] == H105]
+    line = (f"{head}в позициях {f(sum(p['сумма'] for p in own), 0)} ₽ из {f(cfg['capital'], 0)} ₽, позиций {len(own)} из "
+            f"{cfg['max_positions']}")
+    if cfg.get("h105_budget"):
+        line += f"; H105 — {f(sum(p['сумма'] for p in h), 0)} ₽ из {f(float(cfg['h105_budget']), 0)} ₽, позиций {len(h)}"
+    return line
 
 
 def msg_open(p: dict, cfg: dict | None = None) -> str:
@@ -345,7 +361,7 @@ def drawdown_alert(pnl: float, st: dict, cfg: dict) -> str | None:
     if pnl >= peak:
         st["просадка_уровень"] = None
         return None
-    dd = (peak - pnl) / cfg["capital"] * 100
+    dd = (peak - pnl) / (cfg["capital"] + float(cfg.get("h105_budget") or 0)) * 100
     hit = next((lv for lv, key in (("стоп", "dd_stop_pct"), ("внимание", "dd_warn_pct")) if dd >= float(cfg.get(key, 12 if lv == "стоп" else 8))), None)
     if not hit or LEVELS[hit] <= LEVELS.get(st.get("просадка_уровень") or "", 0):
         return None
@@ -671,8 +687,7 @@ def run(cfg: dict, now: pd.Timestamp, use_broker: bool) -> tuple[list[tuple[str,
 
     # 5. сводка раз в день
     if now.hour == 23 and st.get("сводка") != str(now.date()):
-        used = sum(p["сумма"] for p in positions)
-        lines = [f"📋 Счёт на {now:%d.%m %H:%M}: в позициях {f(used, 0)} ₽ из {f(cfg['capital'], 0)} ₽, позиций {len(positions)} из {cfg['max_positions']}."]
+        lines = [money_line(positions, cfg, f"📋 Счёт на {now:%d.%m %H:%M}: ") + "."]
         lines += [f"• {p['стратегия']} {p['бумага']}: {p['штук']} шт. с {p['вход_в']:%d.%m}, стоп {f(p['стоп'])}, до {p['срок']:%d.%m} — {p.get('статус')}"
                   for p in positions]
         if ALT.exists():

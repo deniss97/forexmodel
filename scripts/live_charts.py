@@ -200,7 +200,8 @@ def dashboard(path: Path | None = None) -> tuple[Path, str]:
 
 
 def h105_line() -> str:
-    """Строка H105 для подписи (решение Дениса 17.12): бумага, в деньги счёта не входит."""
+    """Строка H105 для подписи (17.12): сделки стратегии по минуткам на 5 тыс. — с 18.12 они же покупаются на счёт
+    (бюджет h105_budget), а деньги счёта — в общем «результате счёта»."""
     try:
         n_open = len(load("h105_state.json").get("open", []))
     except ValueError:
@@ -210,7 +211,7 @@ def h105_line() -> str:
         j = pd.read_csv(OUT / "h105_paper.csv")
         closed = j.dropna(subset=["ret_pct"]) if "ret_pct" in j else closed
     rub = float(closed["rub"].sum()) if len(closed) else 0.0
-    return (f"\nH105 бумага (не в счёте): открыто {n_open}, закрыто {len(closed)}, итог "
+    return (f"\nH105 по расчёту стратегии: открыто {n_open}, закрыто {len(closed)}, итог "
             + f"{rub:+,.0f} ₽".replace(",", " "))
 
 
