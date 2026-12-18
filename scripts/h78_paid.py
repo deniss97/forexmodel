@@ -27,6 +27,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 BARS = ROOT / "data" / "raw" / "moex_vadya"
+BARS2 = ROOT / "data" / "raw" / "moex_vadya_2"         # с 15.09.2026 (докачка 18.12: сентябрь–декабрь)
 OUT = ROOT / "reports" / "h78_paid"
 COST = 0.05                                   # % на сторону
 DELAYS = [1, 5, 15, 60]
@@ -37,14 +38,15 @@ _cache: dict[str, pd.DataFrame] = {}
 
 
 def bars(tk: str) -> pd.DataFrame | None:
+    """Минутки бумаги: до 15.09.2026 — BARS, с 15.09 — BARS2 (докачка 18.12, обе папки — архив на Яндекс Диске)."""
     if tk not in _cache:
-        f = BARS / f"{tk}_1m.csv"
-        if not f.exists():
+        fs = [f for f in (BARS / f"{tk}_1m.csv", BARS2 / f"{tk}_1m.csv") if f.exists()]
+        if not fs:
             _cache[tk] = None
         else:
-            d = pd.read_csv(f, usecols=["open", "close", "high", "low", "begin"])
+            d = pd.concat([pd.read_csv(f, usecols=["open", "close", "high", "low", "begin"]) for f in fs], ignore_index=True)
             d["begin"] = pd.to_datetime(d["begin"])
-            _cache[tk] = d.sort_values("begin").reset_index(drop=True)
+            _cache[tk] = d.drop_duplicates("begin", keep="last").sort_values("begin").reset_index(drop=True)
     return _cache[tk]
 
 
