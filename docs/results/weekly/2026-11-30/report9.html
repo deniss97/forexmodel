@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отчёт № 9 · 24.11–30.11.2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+:root { --ink: #15233b; --ink2: #4a5568; --muted: #7a8391; --line: #e2ddd2; --paper: #f6f4ef;
+  --blue: #2459b3; --blue-soft: #e6edf8; --orange: #a9521a; --green: #1e7a4f; --green-soft: #e3f2ea; --red: #b3261e; --red-soft: #fbe9e7; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 19px/1.45 "IBM Plex Sans", "DejaVu Sans", sans-serif; color: var(--ink); background: var(--paper); }
+.slide { width: 1280px; height: 720px; padding: 50px 64px 40px; position: relative; overflow: hidden; break-after: page; background: var(--paper); display: flex; flex-direction: column; }
+.slide:last-child { break-after: auto; }
+h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -0.015em; margin: 0; }
+h2 { font-size: 36px; font-weight: 800; line-height: 1.12; margin-bottom: 8px; }
+.kicker { font: 600 13px "IBM Plex Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.lead { font-size: 20px; color: var(--ink2); margin: 0 0 14px; max-width: 1120px; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 16px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+img.chart { width: 100%; border-radius: 6px; }
+code { font-family: "JetBrains Mono", monospace; font-size: .85em; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+b { font-weight: 600; }
+ul { margin: 0; padding-left: 22px; } li { margin: 0 0 7px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.note { font-size: 17px; color: var(--ink2); }
+.cover { background: var(--ink); color: #fff; padding: 70px 80px; }
+.cover::after { content: ""; position: absolute; right: -160px; top: -160px; width: 620px; height: 620px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(36,89,179,.6), rgba(36,89,179,0) 70%); }
+.cover .kicker { color: #f0b48a; }
+.cover h1 { font-size: 62px; font-weight: 800; line-height: 1.04; margin: 22px 0 22px; max-width: 980px; position: relative; z-index: 1; }
+.cover .sub { font-size: 23px; color: #c9d3e3; max-width: 940px; position: relative; z-index: 1; }
+.cover .meta { margin-top: auto; display: flex; gap: 14px; position: relative; z-index: 1; }
+.pill { border: 1px solid rgba(255,255,255,.3); border-radius: 30px; padding: 7px 18px; font-size: 16px; color: #e8edf5; }
+.bs { display: grid; grid-template-columns: 210px 1fr 1fr; border-top: 2px solid var(--ink); }
+.bs > div { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.bs .h { font: 600 13px "IBM Plex Sans"; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 10px; }
+.bs .k { font-weight: 600; }
+.bs.tight > div { padding: 8px 16px 8px 0; font-size: 17px; }
+.bs .now { color: var(--ink); } .bs .was { color: var(--ink2); }
+.tag { display: inline-block; font: 600 13px "IBM Plex Sans"; border-radius: 4px; padding: 1px 7px; margin-right: 6px; }
+.tag.g { background: var(--green-soft); color: var(--green); } .tag.r { background: var(--red-soft); color: var(--red); } .tag.b { background: var(--blue-soft); color: var(--blue); }
+table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+th { text-align: left; font: 600 12.5px "IBM Plex Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 6px 12px 6px 0; }
+td { border-bottom: 1px solid var(--line); padding: 7px 12px 7px 0; vertical-align: top; }
+td.d { white-space: nowrap; font-weight: 600; width: 78px; }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; font-size: 17.5px; }
+.box.r { border-left: 5px solid var(--red); } .box.g { border-left: 5px solid var(--green); } .box.b { border-left: 5px solid var(--blue); }
+.big { font: 800 44px "Manrope"; line-height: 1; margin-bottom: 6px; }
+.big.r { color: var(--red); } .big.g { color: var(--green); } .big.b { color: var(--blue); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; }
+.grid2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 10px; }
+table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
+</style>
+</head><body>
+<section class="slide cover">
+  <div class="kicker">forexmodel · еженедельный отчёт № 9</div>
+  <h1>14 проверок за неделю: держится только покупка после обвала</h1>
+  <div class="sub">24.11 – 30.11.2026. Обход банка считал гипотезы каждый день — 14 итогов по подтверждённым планам. Да — только H96 «покупка после обвала» и её ослабленный вариант H96.2 (на проверке 2024–2026 PF 1.39, 232 сделки). Нет — следование за рывком, пробой уровня, пустые зоны, тренд-фильтр по акциям, модель + стратегии, нейросеть, новости, идеи каналов. S42 снова на счёте: 27.11 робот сам купил SBER. /ask в исследовательском чате переделан.</div>
+  <div class="meta"><span class="pill">24.11 – 30.11.2026</span><span class="pill">счёт 15 000 ₽ · S42 · auto</span><span class="pill">созвон 23.11 (вечер)</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">итог недели</div>
+  <h2>Было → стало за неделю</h2>
+  <div class="bs tight">
+    <div class="h"></div><div class="h">было 23.11</div><div class="h">стало 30.11</div>
+    <div class="k">Банк</div><div class="was">8 планов ждут Тимура</div><div class="now"><span class="tag g">14 итогов</span>да — H96, H96.2; нет — 9; ждут — H99 (разметка), H93 (нет истории)</div>
+    <div class="k">Обвал</div><div class="was">H94: после падения отскок к закрытию</div><div class="now"><span class="tag g">да</span>H96.2 — 232 сделки на проверке, PF 1.39, лучше 200 из 200 случайных</div>
+    <div class="k">Счёт</div><div class="was">сверка остановила S42, счёт стоит</div><div class="now"><span class="tag b">торгует</span>сверка по дням входа, S42 вернули 24.11; <b>27.11 куплено 17 SBER</b> по 288.89</div>
+    <div class="k">Бумага</div><div class="was">S48 0/16, S46 в норме</div><div class="now">новых сделок за неделю нет; S48 остановлена, S46 в норме</div>
+    <div class="k">Новости</div><div class="was">нет источника с историей</div><div class="now"><span class="tag g">есть</span>MarketTwits с 2021 — 270 854 поста с точным временем, без входа в аккаунт</div>
+    <div class="k">Модель</div><div class="was">«волатильность — хорошо»</div><div class="now"><span class="tag r">нет</span>H104 и H64: прогноз модели и сеть не лучше простого ATR для сделок</div>
+    <div class="k">Процесс</div><div class="was">одна итерация на гипотезу</div><div class="now"><span class="tag g">сделано</span>итерации в банке (H94.2, H96.2, H98.2, H100.2); /ask с очередью и памятью</div>
+  </div>
+  <div class="foot"><span>Отчёт № 9 · 24.11–30.11.2026</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">хронология</div>
+  <h2>По дням</h2>
+  <table class="sm">
+    <tr><th>день</th><th>что сделано</th></tr>
+    <tr><td class="d">23.11</td><td>Вечерний созвон (две записи). Коридор по времени и вертикальный объём на страницах LKOH. Цена выхода сделок счёта — по исполнению у брокера.</td></tr>
+    <tr><td class="d">24.11</td><td>Сверка переделана по дням входа — <b>S42 снова на счёте</b>. H94: случаи LKOH № 153, 159, 160 по ленте. Тимур подтвердил планы H96, H98, H99, H100; новые карточки H101–H103.</td></tr>
+    <tr><td class="d">25.11</td><td>Обход посчитал <b>H100</b> (нет: новость у 26% резких ходов), <b>H96</b> (да), <b>H98</b> (нет), <b>H99</b> (ждёт разметки). Итерации гипотез в банке. Задачи недели от Тимура.</td></tr>
+    <tr><td class="d">26.11</td><td><b>H101</b> — тренд-фильтр по отдельным акциям: нет.</td></tr>
+    <tr><td class="d">27.11</td><td><b>H94.2</b> — следование за рывком на LKOH: нет. <b>S42 купил 17 SBER</b> через API сам. /ask: книги и 9 идей. Подтверждены планы H96.2, H98.2, H103, H104, H93.</td></tr>
+    <tr><td class="d">28.11</td><td><b>H103</b> (пустые зоны) и <b>H104</b> (модель + стратегии) — нет. Денис взял H64 и H100.2; полная выгрузка MarketTwits с 2021.</td></tr>
+    <tr><td class="d">29.11</td><td><b>H78</b> (идеи каналов) — нет. <b>H93</b> (таблица поводырей) — отложено.</td></tr>
+    <tr><td class="d">30.11</td><td><b>H96.2</b> — да. <b>H64</b> и <b>H100.2</b> — нет. Журнал пересобран. /ask переделан. H98.2 запущена вручную в 15:35.</td></tr>
+  </table>
+  <div class="foot"><span>reports/live/bank_round-2026-11.log · docs/meetings/2026-11-23_evening.md · git log</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">все проверки недели на одном графике</div>
+  <h2>На 2024–2026 выше единицы — только «покупка после обвала»</h2>
+  <div class="cols" style="grid-template-columns: 1.65fr 1fr">
+    <img class="chart" src="week_pf.png" style="height:auto">
+    <div>
+      <ul>
+        <li>Правило выбирали на <b>2021–2023</b>, проверяли на <b>2024–2026</b> (замечание Тимура к планам).</li>
+        <li>Ромбы — PF на выборе. У H94.2 на выборе 6.57, на проверке 0.94: <b>лучший на выборе ≠ лучший на проверке</b>, когда вариантов сотни.</li>
+        <li>Только у H96/H96.2 перенос держится: и выбор, и проверка выше 1.3.</li>
+      </ul>
+      <div class="box" style="margin-top:12px">Без PF (не про сделки): H101 — сколько бумаг проходит оба периода; H104 и H64 — сравнение с ATR; H99, H93 — разметка уровней.</div>
+    </div>
+  </div>
+  <div class="foot"><span>docs/results/h94_2.md · h96.md · h96_2.md · h98_levels.md · h103_voids.md · h100_2.md · bank_sync/results/H78.json</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H96 и H96.2 · покупка после обвала</div>
+  <h2>Ослабили вход — сделок в 5 раз больше, преимущество осталось</h2>
+  <img class="chart" src="h96_2_equity.png" style="height:330px;width:auto;align-self:center">
+  <div class="cols" style="margin-top:10px">
+    <div class="box g"><b>H96 (25.11)</b>: лонг после падения на 1.5 дневных ATR за час, выход — середина падения. Проверка: 44 сделки, +23.5% на слот, PF 1.99 — но всего ~2 сделки в год на бумагу. <br><b>H96.2 (30.11)</b>: окно 2 часа, 21 инструмент — <b>232 сделки, +49.5% на слот, PF 1.39</b>, 66% в плюсе, все 3 года в плюсе, лучше 200 из 200 случайных.</div>
+    <div class="box r"><b>Оговорки.</b> Кромка тонкая: +0.21% на сделку; лишние 0.1 п.п. издержек — PF 1.19. 2026 год почти в нуле (105 сделок, +3.0%). На капитал при наборе из 21 бумаги — около +2.4% за три года. Планка 1 ATR или окно 3 часа преимущество убивают (PF 0.95–1.10).</div>
+  </div>
+  <div class="foot"><span>docs/results/h96.md · h96_2.md · h96_2/entries_2025_2026.html (входы LKOH, PLZL, VTBR)</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H94.2 · следование за рывком на ЛУКОЙЛе</div>
+  <h2>Лучшее на выборе не повторяется на проверке</h2>
+  <img class="chart" src="h94_2_variants.png" style="height:340px;width:auto;align-self:center">
+  <div class="cols" style="margin-top:10px">
+    <ul>
+      <li>1481 ход от 2% (2016–2026): первые 5 минут в 5 раз резче обычной пятиминутки, но таких резких пятиминуток на порядок больше, чем больших ходов.</li>
+      <li>348 вариантов, лучший на выборе: PF 6.57 → <b>0.94</b> на проверке, не лучше случайных входов.</li>
+    </ul>
+    <ul>
+      <li><b>Короткий стоп после рывка</b> (идея Тимура) — не помогает: стоп меньше самого рывка выбивает сделки.</li>
+      <li><b>Плечо до 100</b> умножает и итог, и просадку; плечо 9 обнуляет счёт на худшей сделке.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>docs/results/h94_2.md · журнал #H94.2</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H101 · тренд-фильтр по отдельным акциям (созвон 23.11)</div>
+  <h2>«Семь бумаг, где фильтр работает» — эффект выбора задним числом</h2>
+  <div class="cols" style="grid-template-columns: 1.5fr 1fr">
+    <img class="chart" src="h101_random.png" style="height:auto">
+    <div>
+      <ul>
+        <li>Честный отбор только по 2021–2023: проходят 9 из 19 бумаг, на 2024–2026 в плюсе остаётся <b>одна (TATN)</b>.</li>
+        <li>Случайные входы той же длительности дают 0.4 бумаги в среднем; p = 0.374. Настройка под каждую бумагу — 2 против 1.7 случайно.</li>
+        <li>Семь бумаг с созвона получались на делении 2016–2020 / 2021–2026, где в проверку попал 2022 год: фильтр уводил из рынка в обвал.</li>
+      </ul>
+      <div class="box r" style="margin-top:10px">Нет. Включать лонг по фильтру на «своих» бумагах — не на чем.</div>
+    </div>
+  </div>
+  <div class="foot"><span>docs/results/h101_trend_stocks.md · журнал #H101</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H104 · модель + стратегии (задача Дениса)</div>
+  <h2>Прогноз волатильности не добавляет к сделкам ничего сверх ATR</h2>
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr">
+    <img class="chart" src="h104_equity.png" style="height:560px;width:auto">
+    <div>
+      <ul>
+        <li>Три правила на прогнозе модели для S42, S46, S48: <b>фильтр</b> (не входить в затишье), <b>размер</b> позиции, <b>стоп</b> в прогнозных ATR.</li>
+        <li>Лучше и исходной стратегии, и того же правила на обычном ATR в обеих половинах — <b>0 из 9</b> (нужно 2 из 3).</li>
+        <li>Связь «ожидаемый размах → результат» в половинах <b>противоположная</b>: в 2021–2023 лучше в тихое время, в 2024–2026 — в бурное.</li>
+      </ul>
+      <div class="box b" style="margin-top:10px">Польза одна: стоп по прогнозу уменьшает просадку (S42 на проверке −10.4 → −6.8% капитала, S48 −8.4 → −5.1%), но уменьшает и итог.</div>
+    </div>
+  </div>
+  <div class="foot"><span>docs/results/h104_model_strategies.md · журнал #H104</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H64 · нейросеть для волатильности (Денис, 28.11)</div>
+  <h2>Сеть лучше ATR, но хуже CatBoost — и в сделках не помогает</h2>
+  <div class="cols" style="grid-template-columns: 1.5fr 1fr">
+    <img class="chart" src="h64_quality.png" style="height:auto">
+    <div>
+      <ul>
+        <li>LKOH, прогноз размаха на 8 часов; CNN-BiLSTM против ATR и CatBoost, с новостями MarketTwits и без.</li>
+        <li>2024–2026: ATR 0.60, <b>CatBoost 0.68</b>, сеть 0.64 (с новостями 0.66).</li>
+        <li>Фильтр S42 «не в затишье» помогает и на простом ATR — сеть хуже ATR при том же числе сделок.</li>
+        <li>Стоп по прогнозу сети прыгает от зерна обучения: от −5% до +18% — случайность.</li>
+      </ul>
+      <div class="box r" style="margin-top:10px">Нет. Зерно — S42 + фильтр «не в затишье» на обычном ATR.</div>
+    </div>
+  </div>
+  <div class="foot"><span>docs/results/h64_vol.md · scripts/h64_vol.py · сообщения 624–625</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H100 и H100.2 · новости</div>
+  <h2>Источник с историей есть; заработать на шаблонах новостей — нет</h2>
+  <div class="cols" style="grid-template-columns: 1fr 1.05fr">
+    <img class="chart" src="h100_2_select_test.png" style="height:500px;width:auto">
+    <div>
+      <ul>
+        <li><b>H100 (25.11)</b>: история Telegram-каналов читается с сервера без аккаунта (<code>t.me/s/</code>), время до секунды. Пост про бумагу — у <b>26%</b> резких ходов (в случайный час — 7%), и чаще уже внутри хода. Критерий 50% — нет.</li>
+        <li><b>H100.2 (30.11)</b>: MarketTwits с 2021 — 270 854 поста. Шаблоны × правила × выходы: 215 вариантов прошли выбор, на проверке лучшие — <b>−32.7% / −33.3% / −3.8%</b> (обе стороны / лонг / шорт), как случайные.</li>
+        <li>Для Тимура — страница LKOH и SBER 2025–2026 с постами на свечах и топ-20 по просмотрам.</li>
+      </ul>
+      <div class="box b" style="margin-top:8px">Зерно: новости — про силу колебаний, а не направление; «дивиденды, реакция за 5 мин, лонг до закрытия» — кандидат (отобран по проверке).</div>
+    </div>
+  </div>
+  <div class="foot"><span>docs/results/h100_news.md · h100_2.md · h100/news_lkoh_sber_2025_2026.html</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H78 · следовать за идеями каналов</div>
+  <h2>Идеи открытых каналов хуже случайного входа в ту же бумагу</h2>
+  <div class="cols" style="grid-template-columns: 1.5fr 1fr">
+    <img class="chart" src="h78_equity.png" style="height:auto">
+    <div>
+      <ul>
+        <li>9 открытых каналов, 47 976 постов 2023–2026; идеи в машиночитаемом виде — у четырёх (главный — «Финам Торговые сигналы»). 412 сделок.</li>
+        <li>Вся история: +1.21% на сделку, PF 1.35. Вторая половина (с 10.2024): <b>−0.49%, PF 0.88</b>.</li>
+        <li>Случайный вход в ту же бумагу на тот же срок: <b>+1.92%</b> на сделку.</li>
+        <li>Выход строго по цели и стопу из поста — вдвое хуже.</li>
+      </ul>
+      <p class="note">Исключение — «Газпромбанк Инвестиции»: 30 сделок, +3.48% сверх случайного, 4 года из 4. Мало для вывода. Закрытый платный канал Тимура не проверен.</p>
+    </div>
+  </div>
+  <div class="foot"><span>bank_sync/results/H78.json · docs/results/h78/ · scripts/h78_follow.py</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H103 · зоны без объёма (идея Тимура 23.11)</div>
+  <h2>Пустые зоны цена проходит быстрее — но редко насквозь</h2>
+  <img class="chart" src="h103_speed.png" style="height:330px;width:auto;align-self:center">
+  <div class="cols" style="margin-top:10px">
+    <div class="box g"><b>Скорость — да.</b> Если цена проходит зону насквозь, пустую — в 1.2–2.6 раза быстрее плотной, на всех 7 бумагах и в обеих половинах истории (как и говорил Тимур на созвоне).</div>
+    <div class="box r"><b>Деньги — нет.</b> Насквозь — лишь ~9% входов в зону. 0 из 20 сочетаний (окно профиля × стоп) не дают PF &gt; 1 ни на выборе, ни на проверке; хуже случайных входов в 16 из 20.</div>
+  </div>
+  <div class="foot"><span>docs/results/h103_voids.md · журнал #H103 · 7 бумаг, 2016–2026</span><span>12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">уровни · H98, H99, H93</div>
+  <h2>Уровень показывает, где цена бывает, а не где она развернётся</h2>
+  <div class="kpis">
+    <div class="box r"><div class="big r">H98 · нет</div>Вход после пробоя уровня объёма с отступом 0.25% / 0.5% / 0.5 ATR / 1 ATR: лучший — PF 0.96 на выборе, 0.87 на проверке; критерий — 0 из 8 инструментов. <b>68% из 10 409 пробоев</b> возвращаются за уровень за 12 часов.</div>
+    <div class="box b"><div class="big b">H99 · ждёт</div>Страница разметки: 40 отрезков, 131 уровень — Тимур отмечает «согласен / нет» и ставит свои. Вперёд уровень почти ничего не обещает: отскок 59% против 60% у сдвинутой полосы. Уровень «по касаниям» ≠ уровень по объёму (H40).</div>
+    <div class="box"><div class="big">H93 · пауза</div>Таблица уровней трейдера хранит только 3–4 последних дня — истории нет. Цены всех 5 активов (ZN, S&amp;P 500, WTI, золото, доллар) найдены; подписи расшифрованы (29 из 36 совпали). Нужен ежедневный снимок.</div>
+  </div>
+  <p class="lead" style="margin-top:20px">Итог по уровням: и вход после пробоя, и «отскок от уровня» на истории не окупаются. 68% ложных пробоев — повод был проверить обратную идею (вход против пробоя) — H98.2: тоже нет.</p>
+  <div class="foot"><span>docs/results/h98_levels.md · h99_levels.md · h99/levels.html · h93_levels.md</span><span>13</span></div>
+</section>
+
+<!--H98_2_START-->
+<section class="slide">
+  <div class="kicker">H98.2 · ложные пробои (итерация 2, 30.11)</div>
+  <h2>Весь минус пробоев — в ложных; входить против пробоя тоже нельзя</h2>
+  <img class="chart" src="h98_2_false.png" style="height:300px;width:auto;align-self:center">
+  <div class="cols" style="margin-top:10px">
+    <div class="box b"><b>Страница для Тимура</b> (пробой + отступ 0.5%, LKOH и SBER, 2025 — 06.2026): 155 сделок, итог −22.9%. Ложные пробои — 35% сделок и −50.1%, остальные +27.1%. LKOH PF 0.92, SBER PF 0.58. Закрывать ложный пробой сразу на возврате ещё хуже: −75.9% вместо −50.1%.</div>
+    <div class="box r"><b>Обратная идея — нет.</b> Вход на возврате за уровень, 8 инструментов: лучший вариант PF 0.81 на выборе → 0.69 на проверке, 0 бумаг из 8, минус в каждом году, хуже 76% случайных наборов.</div>
+  </div>
+  <div class="foot"><span>docs/results/h98_2_breakouts.md · h98_2_page/breakout_trades.html · reverse_trades.html · сообщения 641–642</span><span>14</span></div>
+</section>
+<!--H98_2_END-->
+
+<section class="slide">
+  <div class="kicker">счёт · реальные деньги и сверка</div>
+  <h2>S42 вернули на счёт — робот сам купил SBER</h2>
+  <div class="kpis">
+    <div class="box b"><div class="big b">17 SBER</div>27.11 в 15:00 S42 дала сигнал, заявка исполнена через API за 27 с (автоматически): 17 лотов по 288.89, 4 911 ₽. На 30.11 13:00 — 287.36 (−0.5%). Стоп 282.77, трейлинг с 291.94, закрыть не позже 07.12.</div>
+    <div class="box"><div class="big">Сверка</div>Переделана 24.11: считает <b>по дням входа</b> (сделки одного дня — одна ставка), «стоп» — только от 8 дней. Ложные остановки ~1–2% вместо 4–10%. S42: 3 дня входа — «мало сделок».</div>
+    <div class="box r"><div class="big r">S48 · стоп</div>На бумаге новых сделок за неделю нет. S48: 16 сделок, −37.7%, p = 0.026 — остановлена; S46: 12 сделок, −8.6%, p = 0.27 — в норме.</div>
+  </div>
+  <p class="lead" style="margin-top:22px">Проверка, о которой просил Тимур: 5 сделок S42 шли парами — по сути 3 дня входа. Как независимые сделки p = 0.005 («стоп»), подряд идущими — 0.026, по дням входа — «мало данных». Решение Дениса 24.11 — S42 снова торгует. Контур считает итог счёта с начала −292 ₽ (на 30.11).</p>
+  <div class="foot"><span>reports/live/account_state.json · orders.csv · deviation.md (на 29.11) · docs/results/s42_check_audit.md</span><span>15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">инфраструктура · 30.11</div>
+  <h2>/ask в исследовательском чате переделан</h2>
+  <div class="grid2x2">
+    <div class="box b"><b>Очередь вопросов.</b> Раньше второй вопрос, пока бот думал над первым, отклонялся — теперь встаёт в очередь. После перезапуска бота неотвеченные вопросы задаются снова.</div>
+    <div class="box b"><b>Живой прогресс</b> в «Думаю…»: видно, что бот сейчас читает или считает. <b>Память разговора</b> и последних сообщений чата; <code>/new</code> — начать заново.</div>
+    <div class="box r"><b>Снимок очереди банка</b> с диска подставляется в каждый вопрос. 29.11 бот ответил Тимуру «очередь пуста», хотя H96.2 и H98.2 лежали в очереди, — теперь он берёт очередь только из снимка.</div>
+    <div class="box b"><b>Расчёты скриптами</b> в <code>reports/ask_calc/</code> — числа в ответе можно перепроверить. Плюс итерации гипотез в банке (25.11): кнопка «Добавить итерацию», прошлые план и вывод в архиве карточки.</div>
+  </div>
+  <div class="foot"><span>scripts/research_ask.py · scripts/live_bot.py · reports/live/research_chat.jsonl</span><span>16</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">что не сработало</div>
+  <h2>Десять «нет» за неделю</h2>
+  <table class="sm">
+    <tr><th>гипотеза</th><th>идея</th><th>почему нет</th></tr>
+    <tr><td class="d">H94.2</td><td>войти за рывком через 5–10 минут (LKOH)</td><td>PF выбора 6.57 → проверки 0.94; короткий стоп и плечо не помогают</td></tr>
+    <tr><td class="d">H98</td><td>вход после пробоя уровня с отступом</td><td>0 из 8 инструментов; 68% пробоев возвращаются</td></tr>
+    <tr><td class="d">H101</td><td>тренд-фильтр на «своих» бумагах</td><td>на проверке 1 бумага из 9, как у случайных входов</td></tr>
+    <tr><td class="d">H103</td><td>пустые зоны объёма</td><td>быстрее — да, но насквозь ~9%; 0 из 20 PF &gt; 1</td></tr>
+    <tr><td class="d">H104</td><td>прогноз модели для S42/S46/S48</td><td>0 из 9; ATR даёт то же</td></tr>
+    <tr><td class="d">H64</td><td>нейросеть для волатильности</td><td>хуже CatBoost; стоп по сети зависит от зерна</td></tr>
+    <tr><td class="d">H100</td><td>новость объясняет резкий ход</td><td>только 26% ходов, и чаще уже внутри хода</td></tr>
+    <tr><td class="d">H100.2</td><td>торговать шаблоны новостей</td><td>на проверке −33…−4%, как случайные</td></tr>
+    <tr><td class="d">H98.2</td><td>торговать пробои / входить против ложного пробоя</td><td>ложные пробои −50% против +27% у остальных; обратный вход PF 0.69, 0 из 8</td></tr>
+    <tr><td class="d">H78</td><td>следовать за идеями каналов</td><td>хуже случайного входа в ту же бумагу</td></tr>
+  </table>
+  <div class="foot"><span>банк гипотез · bank_sync/results/*.json · docs/results/*.md</span><span>17</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">как изменилась картина</div>
+  <h2>Что мы теперь знаем лучше</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Первый кандидат на новую стратегию</b> из рыночных неэффективностей — покупка после обвала (H94 → H96 → H96.2). Редкая, с тонкой кромкой, но переносится с 2021–2023 на 2024–2026 и лучше всех случайных входов.</li>
+        <li><b>Перебор сотен вариантов</b> почти всегда даёт красивый выбор и пустую проверку (H94.2, H100.2, H101). Деление выбор 2021–2023 / проверка 2024–2026 работает как фильтр.</li>
+        <li><b>Модель</b>: прогноз волатильности хорош сам по себе, но для сделок равен ATR (H104, H64). Направление — по-прежнему нет.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><b>Уровни и зоны</b>: цена у уровня бывает чаще, пустые зоны проходит быстрее — но направления это не даёт (H98, H99, H103).</li>
+        <li><b>Новости</b>: источник с историей бесплатный и уже собран (MarketTwits с 2021). Новость — про силу колебаний, а не направление.</li>
+        <li><b>Счёт</b>: снова торгует S42; сверка меньше ошибается с остановкой.</li>
+      </ul>
+      <div class="box g" style="margin-top:12px">Зёрна недели: H96.2 как стратегия; S42 + фильтр «не в затишье» на ATR; «дивиденды, реакция 5 мин, лонг до закрытия»; «Газпромбанк Инвестиции» в H78.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Отчёт № 9 · 24.11–30.11.2026</span><span>18</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">планы</div>
+  <h2>Неделя 01.12 – 07.12</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>H98.2</b> — Тимур смотрит страницы со сделками на пробоях и обратной идее: можно ли отличить ложный пробой заранее (лента, стакан).</li>
+        <li><b>H96.2 → бумага</b>: решить, ставить ли «покупку после обвала» в бумажный режим рядом с S46 — проверить на живых данных, держится ли +0.21% на сделку с реальным проскальзыванием.</li>
+        <li><b>H99</b> — Тимур размечает уровни на странице, затем сравнение скриптом.</li>
+        <li><b>H93</b> — кто и как снимает таблицу поводырей каждый день.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><b>9 идей из книг</b> (сообщение 540) — если Тимур не ответит, завести карточками «новая».</li>
+        <li><b>H102</b> — окна выбора и проверки; <b>H95</b> — фигуры на часе; H97 — новостные и неновостные движения (новости уже есть).</li>
+        <li><b>Счёт</b>: SBER S42 — закрыть по стопу, трейлингу или сроку (07.12).</li>
+        <li>Платный канал для H78 — выгрузка у Тимура.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>банк гипотез · docs/meetings/2026-11-23_evening.md</span><span>19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">где всё лежит</div>
+  <h2>Файлы недели</h2>
+  <table class="sm">
+    <tr><th>что</th><th>где</th></tr>
+    <tr><td>H96, H96.2 — покупка после обвала</td><td><code>docs/results/h96.md</code>, <code>h96_2.md</code>, <code>h96_2/entries_2025_2026.html</code>, архивы в чате</td></tr>
+    <tr><td>H94.2, H101, H103, H104</td><td><code>docs/results/h94_2.md</code>, <code>h101_trend_stocks.md</code>, <code>h103_voids.md</code>, <code>h104_model_strategies.md</code></td></tr>
+    <tr><td>Уровни: H98, H99, H93</td><td><code>docs/results/h98_levels.md</code>, <code>h99_levels.md</code>, <code>h99/levels.html</code>, <code>h93_levels.md</code></td></tr>
+    <tr><td>Новости: H100, H100.2; H64</td><td><code>docs/results/h100_news.md</code>, <code>h100_2.md</code>, <code>h100/news_lkoh_sber_2025_2026.html</code>, <code>h64_vol.md</code></td></tr>
+    <tr><td>H78 — каналы</td><td><code>docs/results/h78/</code>, <code>scripts/h78_follow.py</code>, посты — <code>data/raw/news/</code></td></tr>
+    <tr><td>Итоги для банка, журнал обходов</td><td><code>bank_sync/results/*.json</code>, <code>reports/live/bank_round-2026-11.log</code></td></tr>
+    <tr><td>Счёт и сверка</td><td><code>reports/live/account_state.json</code>, <code>deviation.md</code>, <code>docs/results/s42_check_audit.md</code></td></tr>
+    <tr><td>/ask</td><td><code>scripts/research_ask.py</code>, <code>reports/ask_calc/</code>, <code>reports/live/research_chat.jsonl</code></td></tr>
+  </table>
+  <div class="foot"><span>Отчёт № 9 · 24.11–30.11.2026</span><span>20</span></div>
+</section>
+</body></html>

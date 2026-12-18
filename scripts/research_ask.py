@@ -62,6 +62,132 @@ def ask_claude(question: str, name: str) -> str:
     return r.stdout.strip() or "Ответа нет: " + ((r.stderr.strip().splitlines() or ["пусто"])[-1])[:300]
 
 
+BANK = Path.home() / "forexmodel-bank-sync" / "bank_sync"
+CHATLOG = ROOT / "reports" / "live" / "research_chat.jsonl"
+CALC = ROOT / "reports" / "ask_calc"
+STREAM_TOOLS = ["Read", "Grep", "Glob", "WebSearch", "WebFetch",
+                "Write(reports/ask_calc/**)", "Edit(reports/ask_calc/**)", "Bash(.venv/bin/python reports/ask_calc/*)"]
+CALC_RULES = """
+
+РАСЧЁТЫ (30.11). Если для ответа нужно посчитать (статистика, проверка на данных, таблица, график), напиши скрипт
+в reports/ask_calc/<коротко>.py и запусти: .venv/bin/python reports/ask_calc/<файл>.py. Другие файлы проекта не меняй,
+торговые скрипты (live_*, *_exec*, брокер, configs/) не импортируй и не запускай, к брокеру и счёту не обращайся.
+Тяжёлые проверки гипотез (часы счёта) не делай здесь — скажи, что это задача для обхода банка.
+
+ОЧЕРЕДЬ ГИПОТЕЗ. Про очередь, планы и что посчитано отвечай ТОЛЬКО по снимку «Очередь банка сейчас» ниже в вопросе
+(он снят с диска в момент вопроса) и папке """ + str(Path.home() / "forexmodel-bank-sync" / "bank_sync") + """: queue/ — подтверждённые
+задания, results/ — итоги, applied/ — отметки; гипотеза в queue без results = ещё не посчитана. Не делай вывод по
+одному журналу обходов.
+
+ПАМЯТЬ. Разговор продолжается между вопросами; в вопросе есть последние сообщения чата — учитывай их.
+
+ПРАВКИ В БАНКЕ (16.12, разрешил Денис). Сам банк гипотез ты не видишь и не меняешь. Если Тимур или Денис просят
+изменить описание, критерий или название гипотезы либо переписать её план проверки (под новое описание, добавить или
+убрать шаг, поменять параметры, данные, вопросы), в самом конце ответа напиши строку
+ПРАВКА: H109 — что изменить
+по одной строке на гипотезу, в одну строку: суть просьбы полностью, с конкретикой из вопроса и чата; если человек
+прислал новый текст описания — приведи его целиком. Бот передаст правку облачному обходу банка: тот прочитает карточку,
+внесёт правку (план — заново со статусом «ждёт подтверждения») и напишет в этот чат, обычно за 5–15 минут. В ответе
+коротко скажи, что правка передана и что изменится. Не пиши ПРАВКА для вопросов и справок, смены статуса, удаления
+гипотез и подтверждения плана — план подтверждает автор кнопкой в карточке."""
+
+
+def bank_snapshot() -> str:
+    """Что сейчас в очереди обхода банка — подставляется в каждый вопрос, чтобы бот не путал «очередь пуста»."""
+    if not BANK.exists():
+        return "папки bank_sync нет"
+    q = sorted(p.stem for p in (BANK / "queue").glob("*.json"))
+    res = {p.stem for p in (BANK / "results").glob("*.json")}
+    applied = sorted(p.stem for p in (BANK / "applied").glob("*.json")) if (BANK / "applied").exists() else []
+    todo = [c for c in q if c not in res]
+    lines = [f"ждут расчёта в очереди (по порядку, обход берёт по одной в 09:40 и 19:40 МСК): {', '.join(todo) or 'нет'}",
+             f"в очереди и уже посчитаны: {', '.join(c for c in q if c in res) or 'нет'}",
+             f"последние итоги: {', '.join(sorted(res, key=lambda c: (BANK / 'results' / (c + '.json')).stat().st_mtime)[-6:])}",
+             f"папка applied: {', '.join(applied[-8:]) or 'нет'}"]
+    log = sorted((ROOT / "reports" / "live").glob("bank_round-*.log"))
+    if log:
+        tail = [l for l in log[-1].read_text(errors="ignore").splitlines() if l.startswith(("===", "считаю", "заданий нет", "итог"))][-6:]
+        lines.append("последние строки журнала обходов: " + " | ".join(tail))
+    return "\n".join(lines)
+
+
+def recent_chat(n: int = 14) -> str:
+    if not CHATLOG.exists():
+        return ""
+    out = []
+    for l in CHATLOG.read_text(errors="ignore").splitlines()[-n:]:
+        try:
+            r = json.loads(l)
+        except ValueError:
+            continue
+        out.append(f"[{r.get('date', '')[5:16]}] {r.get('from')}: {(r.get('text') or '')[:400]}")
+    return "\n".join(out)
+
+
+def stage_of(block: dict) -> str | None:
+    name, inp = block.get("name"), block.get("input") or {}
+    path = str(inp.get("file_path") or inp.get("path") or inp.get("pattern") or "")
+    if name == "WebSearch":
+        return "🔎 Ищу: " + str(inp.get("query", ""))[:60]
+    if name == "WebFetch":
+        return "🌐 Читаю " + re.sub(r"^https?://(www\.)?([^/]+).*", r"\2", str(inp.get("url", "")))
+    if name == "Bash":
+        return "🧮 Считаю: " + str(inp.get("command", "")).split("ask_calc/")[-1][:50]
+    if name in ("Write", "Edit"):
+        return "✍️ Пишу расчёт " + path.rsplit("/", 1)[-1]
+    if name in ("Read", "Grep", "Glob"):
+        if "bank_sync" in path: return "🗂 Смотрю очередь банка"
+        if "docs/results" in path: return "📄 Читаю отчёты гипотез"
+        if "hypothes" in path or "catalog" in path: return "📚 Смотрю банк гипотез"
+        if "data/" in path: return "📊 Смотрю данные"
+        if "scripts/" in path: return "💻 Читаю код"
+        if "meetings" in path: return "🗓 Читаю протоколы созвонов"
+        return "📖 Читаю файлы проекта"
+    return None
+
+
+def ask_claude_stream(question: str, name: str, on_stage=None, session: str | None = None, timeout: int = 1800):
+    """Вопрос → Claude (stream-json): on_stage(строка) на каждом шаге. → (ответ, session_id)."""
+    CALC.mkdir(parents=True, exist_ok=True)
+    prompt = (f"Вопрос из исследовательского чата от {name}: {question}\n\n"
+              f"Очередь банка сейчас ({time.strftime('%d.%m %H:%M')}):\n{bank_snapshot()}\n\n"
+              f"Последние сообщения чата:\n{recent_chat()}")
+    args = [CLAUDE, "-p", prompt, "--append-system-prompt", RULES + CALC_RULES, "--strict-mcp-config",
+            "--allowedTools", *STREAM_TOOLS, "--disallowedTools", "NotebookEdit,Task",
+            "--output-format", "stream-json", "--verbose"]
+    if session:
+        args[1:1] = ["--resume", session]
+    proc = subprocess.Popen(args, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    t0, res, last = time.time(), {}, None
+    try:
+        for line in proc.stdout:
+            if time.time() - t0 > timeout:
+                proc.kill()
+                raise subprocess.TimeoutExpired(args[:2], timeout)
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if ev.get("type") == "assistant" and on_stage:
+                for b in (ev.get("message") or {}).get("content") or []:
+                    if b.get("type") == "tool_use":
+                        st = stage_of(b)
+                        if st and st != last:
+                            last = st
+                            on_stage(st)
+            elif ev.get("type") == "result":
+                res = ev
+        proc.wait(timeout=30)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    answer = (res.get("result") or "").strip()
+    if not answer:
+        err = (proc.stderr.read() or "").strip().splitlines()
+        answer = "Ответа нет: " + ((err or ["пусто"])[-1])[:300]
+    return answer, res.get("session_id")
+
+
 def safe(rel: str) -> tuple[Path | None, str]:
     """Путь от корня проекта → (путь, '') или (None, почему нельзя)."""
     rel = rel.strip().strip("`\"'«»")
@@ -174,6 +300,50 @@ def result_paths(code: str) -> list[str]:
         out += [p for p in sorted((ROOT / "docs" / "results").glob(f"{c}*")) if p.name == c or p.name[len(c):len(c) + 1] in "._"]
         out += [p for p in sorted((ROOT / "scripts").glob(f"{c}*.py")) if p.stem == c or p.stem[len(c):len(c) + 1] == "_"]
     return [p.relative_to(ROOT).as_posix() for p in dict.fromkeys(out)]
+
+
+EDIT_LINE = re.compile(r"^\s*ПРАВКА:\s*(H\d+(?:\.\d+)?)\s*[—–:-]+\s*(.+?)\s*$", re.M | re.I)
+EDITORS = ("@TimurMez", "@dlanovenko")     # кто может править банк из чата (Тимур, Денис)
+FOLLOW = ROOT / "scripts" / "queues" / "bank_edit_follow.sh"   # будильник облака + доставка его ответа в чат
+
+
+def split_edits(answer: str) -> tuple[str, list[tuple[str, str]]]:
+    """Строки «ПРАВКА: Hxx — что изменить» из ответа /ask → (текст без них, [(код, просьба)])."""
+    edits = [(c.upper().split(".")[0], w) for c, w in EDIT_LINE.findall(answer)]
+    return EDIT_LINE.sub("", answer).strip(), edits
+
+
+def queue_edit(code: str, what: str, by: str, question: str, msg_id: int | None) -> str | None:
+    """Правка банка из чата → bank_sync/edits/<время>-<код>.json в ветке bank-sync (коммит через временный индекс,
+    рабочую копию обхода не трогаем) + запуск облачного обхода, который внесёт её в карточку. → имя файла или None."""
+    if not any(e in by for e in EDITORS):
+        return None
+    name = f"{time.strftime('%Y%m%d-%H%M%S')}-{code}.json"
+    rec = {"code": code, "request": what, "question": question, "by": by, "msg_id": msg_id,
+           "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    env = dict(os.environ, GIT_INDEX_FILE=str(OUT / ".edit_index"))
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    def git(*a, inp=None):
+        return subprocess.run(["git", *a], cwd=ROOT, env=env, input=inp, capture_output=True, text=True, timeout=120, check=True).stdout.strip()
+
+    for _ in range(4):                      # облако и сервер тоже пушат в bank-sync — при гонке повторяем
+        try:
+            git("fetch", "-q", "origin", "bank-sync")
+            base = git("rev-parse", "FETCH_HEAD")
+            git("read-tree", base)
+            blob = git("hash-object", "-w", "--stdin", inp=json.dumps(rec, ensure_ascii=False, indent=1) + "\n")
+            git("update-index", "--add", "--cacheinfo", f"100644,{blob},bank_sync/edits/{name}")
+            commit = git("commit-tree", git("write-tree"), "-p", base, "-m", f"bank-sync: правка {code} из чата ({by})")
+            git("push", "-q", "origin", f"{commit}:refs/heads/bank-sync")
+            break
+        except subprocess.CalledProcessError:
+            time.sleep(5)
+    else:
+        return None
+    (OUT / ".edit_index").unlink(missing_ok=True)
+    subprocess.Popen([str(FOLLOW), name], cwd=ROOT, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return name
 
 
 def split_answer(answer: str) -> tuple[str, list[str]]:
