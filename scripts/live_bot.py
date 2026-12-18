@@ -48,6 +48,7 @@ BOT_STATE = OUT / "bot_state.json"
 TRIAL_CAP = 15000                         # созвон 26.10: на пробном этапе не больше 15 тыс. ₽
 SETTINGS = {                              # ключ: (тип, от, до, что это)
     "capital": (int, 1000, TRIAL_CAP, "рублей на счёте стратегий (пробный этап — не больше 15 000)"),
+    "h105_budget": (int, 0, 20000, "рублей под H105 «обвал + модель» сверх capital (0 — H105 не покупает)"),
     "slot": (int, 500, TRIAL_CAP, "рублей на одну сделку, вниз до целых лотов"),
     "max_positions": (int, 1, 10, "позиций одновременно"),
     "max_loss_pct": (float, 1, 20, "стоп не дальше этого % от входа"),
@@ -64,7 +65,7 @@ SETTINGS = {                              # ключ: (тип, от, до, чт�
     "trial_gate": (bool, None, None, "проба P42: с тренд-гейтом (off — входы и при нисходящем тренде)"),
 }
 STRATEGY_ON = {"S42": "[sber, gazp, lkoh]", "S46": "all", "S48": "all",
-               "P42": "[sber, gazp, lkoh]"}     # проба: правило S42 с порогом trial_impulse_atr (созвон 04.11)
+               "P42": "[sber, gazp, lkoh]", "H105": "all"}     # проба: правило S42 с порогом trial_impulse_atr (созвон 04.11)
 COMMANDS = [("status", "Счёт, позиции, стоп-кран"), ("balance", "Деньги и бумаги у брокера"), ("stop", "Включить стоп-кран"),
             ("resume", "Снять стоп-кран"), ("close", "Закрыть позицию: /close SBER"), ("closeall", "Закрыть всё и включить стоп-кран"),
             ("risk", "Настройки риска"), ("set", "Изменить настройку: /set slot 4000"),
@@ -266,7 +267,9 @@ def load_bot() -> dict:
 
 
 def save_bot(s: dict) -> None:
-    BOT_STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    tmp = BOT_STATE.with_name(BOT_STATE.name + ".tmp")   # атомарно: полный диск 11.12 оставил файл пустым
+    tmp.write_text(json.dumps(s, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    tmp.replace(BOT_STATE)
 
 
 def find(st: dict, key: str) -> dict | None:
@@ -293,8 +296,7 @@ def status_text(cfg: dict) -> str:
     lines.append("На счёт: " + "; ".join(f"{c} — {', '.join(s.upper() for s in v) if len(v) < 6 else f'{len(v)} бумаг'}" for c, v in allowed.items() if v)
                  + ("; бумага: " + ", ".join(c for c, v in allowed.items() if not v) if any(not v for v in allowed.values()) else ""))
     pos = st["позиции"]
-    used = sum(p["сумма"] for p in pos)
-    lines.append(f"Деньги: в позициях {f(used, 0)} ₽ из {f(cfg['capital'], 0)} ₽, позиций {len(pos)} из {cfg['max_positions']}")
+    lines.append(la.money_line(pos, cfg, "Деньги: "))
     res, peak = float(st.get("результат", 0.0)), float(st.get("пик_результата", 0.0))
     lines.append(f"Результат сделок счёта: {res:+,.0f} ₽, пик {peak:+,.0f} ₽, просадка {(peak - res) / cfg['capital'] * 100:.1f}% депозита".replace(",", " ")
                  + f" (тревоги при −{cfg.get('dd_warn_pct', 8)}% и −{cfg.get('dd_stop_pct', 12)}%)")
@@ -337,7 +339,7 @@ def status_text(cfg: dict) -> str:
 
 def balance_text(cfg: dict) -> str:
     api, _ = broker(cfg)
-    uids = json.loads((OUT / "uids.json").read_text()) if (OUT / "uids.json").exists() else {}
+    uids = la.load_uids()
     back = {u: t for t, u in uids.items()}
     lines = [f"💰 Т-Инвестиции{' — ПЕСОЧНИЦА' if api.sandbox else ''}"]
     for a in api.accounts():
@@ -517,6 +519,7 @@ RHELP = ("Это исследовательский чат: гипотезы, п
          "/ask вопрос — спросить Claude о гипотезах, результатах, данных. Можно попросить файл, таблицу, картинку, код "
          "или архив: «/ask пришли таблицу случаев H94», «/ask архив картинок H40». До 45 МБ бот пришлёт сам, больше — "
          "ссылкой на Яндекс Диск. Ключи и токены не отправляются никогда.\n"
+         "Вопросы идут в очередь, прогресс виден в сообщении «Думаю…»; разговор бот помнит (/new — начать заново).\n"
          "Сделки и счёт — в торговой группе.")
 
 
@@ -543,26 +546,101 @@ def research_answer_log(ask_id: int | None, name: str, question: str, text: str,
         traceback.print_exc()
 
 
-def do_research_ask(rt: Telegram, question: str, name: str, ask_id: int | None = None) -> None:
-    import research_ask as ra
-    if not question.strip():
-        rt.say("Напишите вопрос после команды, например: /ask пришли таблицу случаев H94")
-        return
-    if not RLOCK.acquire(blocking=False):
-        rt.say("Ещё отвечаю на предыдущий вопрос — подождите пару минут.")
-        return
-    rt.say(f"🤔 Думаю — {name}. Обычно 1–3 минуты: читаю файлы проекта.")
+RQUEUE: "queue.Queue" = None          # вопросы /ask исследовательского чата: по одному, без отказов (30.11)
+RPENDING = OUT / "research_ask_pending.json"   # ещё не отвеченные — после перезапуска бота задаются снова
+RSTATE = OUT / "research_ask_state.json"       # session_id разговора: бот помнит предыдущие вопросы (/new — забыть)
+RWAITING: list = []
 
-    def work():
+
+def _pending_save() -> None:
+    RPENDING.write_text(json.dumps(RWAITING, ensure_ascii=False), encoding="utf-8")
+
+
+def _rstate() -> dict:
+    try:
+        return json.loads(RSTATE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def research_status(t0: float, stages: list, pos_note: str = "") -> str:
+    el = int(time.time() - t0)
+    lines = [f"🤔 Думаю… {el // 60}:{el % 60:02d}"]
+    shown = stages[-8:]
+    if len(stages) > 8:
+        lines.append(f"…ещё {len(stages) - 8} шагов выше")
+    for i, st in enumerate(shown):
+        lines.append(("⏳ " if i == len(shown) - 1 else "✅ ") + st)
+    if not stages:
+        lines.append("⏳ Читаю вопрос и очередь банка")
+    if pos_note:
+        lines += ["", pos_note]
+    return "\n".join(lines)
+
+
+def research_worker(rt: Telegram) -> None:
+    import research_ask as ra
+    while True:
+        job = RQUEUE.get()
+        question, name, ask_id, status_id = job["q"], job["name"], job.get("ask_id"), job.get("status_id")
         text, rels, err = "", [], None
+        t0, stages, last_edit = time.time(), [], [0.0, ""]
+
+        def edit(force=False):
+            body = research_status(t0, stages)
+            if not status_id or body == last_edit[1] or (not force and time.time() - last_edit[0] < 4):
+                return
+            last_edit[:] = [time.time(), body]
+            try:
+                rt.call("editMessageText", {"chat_id": rt.chat, "message_id": status_id, "text": body})
+            except Exception:
+                pass
+
+        def on_stage(st):
+            if st in stages:
+                stages.remove(st)
+            stages.append(st)
+            edit()
+
+        stop = threading.Event()
+
+        def ticker():
+            while not stop.wait(15):
+                edit(True)
+
+        threading.Thread(target=ticker, daemon=True).start()
+        edit(True)
         try:
             try:
-                answer = ra.ask_claude(question, name)
+                answer, sid = ra.ask_claude_stream(question, name, on_stage, _rstate().get("session"))
+                if sid:
+                    RSTATE.write_text(json.dumps({"session": sid}), encoding="utf-8")
+                elif _rstate().get("session"):
+                    RSTATE.write_text("{}", encoding="utf-8")   # протухшая сессия — со следующего вопроса начнём заново
             except subprocess.TimeoutExpired:
-                answer = "Не успел ответить за 10 минут — попробуйте вопрос покороче."
+                answer = "Не успел ответить за 30 минут — попробуйте разбить вопрос на части."
             text, rels = ra.split_answer(answer)
-            for i, chunk in enumerate(split_text(text or "Готово.")):
-                rt.say(("💬 " if i == 0 else "") + chunk)
+            text, edits = ra.split_edits(text)
+            for code, what in edits:      # правка банка из чата (Денис, 16.12): в ветку bank-sync → облачный обход
+                try:
+                    ok = ra.queue_edit(code, what, name, question, ask_id)
+                except Exception:
+                    traceback.print_exc()
+                    ok = None
+                text += (f"\n\n✏️ Правка {code} передана в банк — облачный обход внесёт её в карточку и напишет сюда, обычно за 5–15 минут."
+                         if ok else f"\n\n⚠️ Правку {code} передать в банк не получилось — напишите Денису.")
+            stop.set()
+            chunks = split_text(text or "Готово.")
+            for i, chunk in enumerate(chunks):
+                body = ("💬 " if i == 0 else "") + chunk
+                if i == 0 and status_id:
+                    try:
+                        rt.call("editMessageText", {"chat_id": rt.chat, "message_id": status_id, "text": body[:4000],
+                                                    "disable_web_page_preview": True})
+                        continue
+                    except Exception:
+                        pass
+                rt.say(body)
             if rels:
                 ra.deliver(rels, lambda path, cap: ra.send_document(rt.base.split("/bot")[1].rstrip("/"), rt.chat, path, cap), rt.say)
         except Exception as e:
@@ -570,10 +648,49 @@ def do_research_ask(rt: Telegram, question: str, name: str, ask_id: int | None =
             err = str(e)[:200]
             rt.say(f"Не получилось: {err}")
         finally:
-            RLOCK.release()
+            stop.set()
             research_answer_log(ask_id, name, question, text, rels, err)
+            if job in RWAITING:
+                RWAITING.remove(job)
+                _pending_save()
+            RQUEUE.task_done()
 
-    threading.Thread(target=work, daemon=True).start()
+
+def research_start(rt: Telegram) -> None:
+    """Очередь /ask + повтор вопросов, оборванных перезапуском бота."""
+    global RQUEUE
+    import queue
+    RQUEUE = queue.Queue()
+    threading.Thread(target=research_worker, args=(rt,), daemon=True).start()
+    try:
+        old = json.loads(RPENDING.read_text(encoding="utf-8")) if RPENDING.exists() else []
+    except Exception:
+        old = []
+    for job in old:
+        RWAITING.append(job)
+        RQUEUE.put(job)
+    if old:
+        print(f"{now()} research /ask: повторяю {len(old)} вопрос(ов) после перезапуска", flush=True)
+
+
+def do_research_ask(rt: Telegram, question: str, name: str, ask_id: int | None = None) -> None:
+    if not question.strip():
+        rt.say("Напишите вопрос после команды, например: /ask пришли таблицу случаев H94")
+        return
+    ahead = len(RWAITING)
+    note = (f"🤔 Думаю — {name}. Прогресс будет виден здесь." if not ahead
+            else f"🕐 Вопрос в очереди: передо мной ещё {ahead}. Отвечу по порядку — {name}, ничего не потеряется.")
+    try:
+        r = rt.call("sendMessage", {"chat_id": rt.chat, "text": note,
+                                    "reply_parameters": {"message_id": ask_id, "allow_sending_without_reply": True}} if ask_id
+                    else {"chat_id": rt.chat, "text": note})
+        status_id = r.get("result", {}).get("message_id")
+    except Exception:
+        status_id = None
+    job = {"q": question, "name": name, "ask_id": ask_id, "status_id": status_id}
+    RWAITING.append(job)
+    _pending_save()
+    RQUEUE.put(job)
 
 
 def on_research(rt: Telegram, msg: dict) -> None:
@@ -585,6 +702,9 @@ def on_research(rt: Telegram, msg: dict) -> None:
     if cmd == "ask":
         do_research_ask(rt, text.split(maxsplit=1)[1] if len(text.split(maxsplit=1)) > 1 else "", who(msg.get("from", {})),
                         msg.get("message_id"))
+    elif cmd == "new":
+        RSTATE.write_text("{}", encoding="utf-8")
+        rt.say("🧹 Начинаю разговор заново (журнал чата и файлы проекта я по-прежнему вижу).")
     elif cmd in ("help", "start"):
         rt.say(RHELP)
 
@@ -892,6 +1012,8 @@ def main() -> int:
     rc = tcfg.get("research") or {}
     # исследовательский чат: тот же бот (свой токен — у другого бота, его обновления сюда не придут)
     rt = Telegram(rc.get("token") or tcfg["token"], rc["chat_id"]) if rc.get("chat_id") and (rc.get("token") in (None, tcfg["token"])) else None
+    if rt:
+        research_start(rt)
     bst = load_bot()
     tg.call("setMyCommands", {"commands": [{"command": c, "description": d} for c, d in COMMANDS]})
     if not bst["started"] or now() - pd.Timestamp(bst["started"]) > pd.Timedelta(hours=6):

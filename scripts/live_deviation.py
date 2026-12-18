@@ -121,11 +121,11 @@ def execution() -> dict:
     try:
         import yaml
         from forexmodel.broker.tinvest import TInvest
-        from live_account import CFG, account_id
+        from live_account import CFG, account_id, load_uids
 
         api = TInvest(sandbox=False)
         acc = account_id(api, yaml.safe_load(CFG.read_text(encoding="utf-8")).get("account"))
-        uids = json.loads((OUT / "uids.json").read_text())
+        uids = load_uids()
         back = {u: t for t, u in uids.items()}
         ops = api.operations(acc, pd.to_datetime(signals["назначено"]).min() - pd.Timedelta(hours=3), pd.Timestamp.now("UTC").tz_localize(None))
     except Exception as e:

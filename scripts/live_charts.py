@@ -5,7 +5,8 @@
   * до шести мини-графиков: позиции счёта, затем бумажные S42 и S46/S48 — часовая цена за неделю, вход, стоп и, у S42,
     уровень включения трейлинга (свечи — кэш контура reports/live/bars, без чтения файлов минуток);
   * результат сделок счёта по дням с порогами просадки «внимание» и «стоп»;
-  * бумажные стратегии: результат закрытых сделок и открытых позиций с 24.10.
+  * бумажные стратегии: результат закрытых сделок и открытых позиций с 24.10;
+  * в подписи — строка H105 (бумага, scripts/h105_live.py; с 17.12).
 
     python scripts/live_charts.py           # reports/live/charts/dashboard.png
     python scripts/live_charts.py --send    # и отправить в группу
@@ -194,8 +195,24 @@ def dashboard(path: Path | None = None) -> tuple[Path, str]:
     fig.savefig(path, dpi=110, facecolor=BG)
     plt.close(fig)
     caption = (f"📊 Контур на {now:%d.%m %H:%M}: {'стоп-кран включён' if stop else 'торгуем'}, позиций на счёте {n_acc}, "
-               f"на бумаге {len([p for p in pos if not p['счёт']])}, результат счёта " + f"{float(acc.get('результат', 0)):+,.0f} ₽".replace(",", " "))
+               f"на бумаге {len([p for p in pos if not p['счёт']])}, результат счёта " + f"{float(acc.get('результат', 0)):+,.0f} ₽".replace(",", " ")) + h105_line()
     return path, caption
+
+
+def h105_line() -> str:
+    """Строка H105 для подписи (17.12): сделки стратегии по минуткам на 5 тыс. — с 18.12 они же покупаются на счёт
+    (бюджет h105_budget), а деньги счёта — в общем «результате счёта»."""
+    try:
+        n_open = len(load("h105_state.json").get("open", []))
+    except ValueError:
+        n_open = 0
+    closed = pd.DataFrame()
+    if (OUT / "h105_paper.csv").exists():
+        j = pd.read_csv(OUT / "h105_paper.csv")
+        closed = j.dropna(subset=["ret_pct"]) if "ret_pct" in j else closed
+    rub = float(closed["rub"].sum()) if len(closed) else 0.0
+    return (f"\nH105 по расчёту стратегии: открыто {n_open}, закрыто {len(closed)}, итог "
+            + f"{rub:+,.0f} ₽".replace(",", " "))
 
 
 def main(argv=None) -> int:

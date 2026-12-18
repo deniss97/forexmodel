@@ -160,3 +160,24 @@ def test_auto_open_error_reports_with_manual_buttons(monkeypatch):
     monkeypatch.setitem(sys.modules, "live_bot", fake)
     la.auto_open(T)
     assert len(sent) == 1 and "не удалась" in sent[0][0] and sent[0][1] == la.open_buttons(p)
+
+
+# ---------------------------------------------------------------- H105 на своих деньгах (18.12)
+
+def test_h105_positions_use_own_budget_not_capital_or_slots():
+    held = [pos("TATN", 5000, "H105"), pos("NVTK", 5000, "H105"), pos("GAZP", 5000), pos("LKOH", 5000)]
+    take, alt = allocate([sig("S46", "SBER"), sig("S46", "TATN")], held, CFG, LOTS)
+    assert [t["бумага"] for t in take] == ["SBER"]                 # 2 позиции H105 не съели ни слот, ни capital
+    assert {a["бумага"]: a["причина"] for a in alt} == {"TATN": "бумага уже в позиции"}   # но бумага H105 занята
+
+
+def test_exits_leave_h105_to_its_script():
+    p = pos("TATN", 5000, "H105")
+    still, closed = exits([p], {}, {}, {})
+    assert still == [p] and closed == []                           # «позиция стратегии не найдена» к H105 не относится
+
+
+def test_money_line_shows_h105_budget():
+    from live_account import money_line
+    line = money_line([pos("TATN", 4800, "H105"), pos("GAZP", 4600)], {**CFG, "h105_budget": 10000})
+    assert "4 600 ₽ из 15 000 ₽, позиций 1 из 3" in line and "H105 — 4 800 ₽ из 10 000 ₽, позиций 1" in line

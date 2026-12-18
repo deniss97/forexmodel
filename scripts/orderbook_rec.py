@@ -42,7 +42,9 @@ def uids(api: TInvest) -> dict[str, str]:
         if s not in m:
             m[s] = api.share(s).uid
     UIDS.parent.mkdir(parents=True, exist_ok=True)
-    UIDS.write_text(json.dumps(m, indent=1))
+    tmp = UIDS.with_name(UIDS.name + ".tmp")   # атомарно: полный диск 11.12 оставил файл пустым
+    tmp.write_text(json.dumps(m, indent=1))
+    tmp.replace(UIDS)
     return m
 
 
