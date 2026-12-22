@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отчёт № 12 · 15.12–22.12.2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+:root { --ink: #15233b; --ink2: #4a5568; --muted: #7a8391; --line: #e2ddd2; --paper: #f6f4ef;
+  --blue: #2459b3; --blue-soft: #e6edf8; --orange: #a9521a; --green: #1e7a4f; --green-soft: #e3f2ea; --red: #b3261e; --red-soft: #fbe9e7; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 19px/1.45 "IBM Plex Sans", "DejaVu Sans", sans-serif; color: var(--ink); background: var(--paper); }
+.slide { width: 1280px; height: 720px; padding: 50px 64px 40px; position: relative; overflow: hidden; break-after: page; background: var(--paper); display: flex; flex-direction: column; }
+.slide:last-child { break-after: auto; }
+h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -0.015em; margin: 0; }
+h2 { font-size: 36px; font-weight: 800; line-height: 1.12; margin-bottom: 8px; }
+.kicker { font: 600 13px "IBM Plex Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.lead { font-size: 20px; color: var(--ink2); margin: 0 0 14px; max-width: 1120px; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 16px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+img.chart { width: 100%; border-radius: 6px; }
+code { font-family: "JetBrains Mono", monospace; font-size: .85em; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+b { font-weight: 600; }
+ul { margin: 0; padding-left: 22px; } li { margin: 0 0 7px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.note { font-size: 17px; color: var(--ink2); }
+.cover { background: var(--ink); color: #fff; padding: 70px 80px; }
+.cover::after { content: ""; position: absolute; right: -160px; top: -160px; width: 620px; height: 620px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(36,89,179,.6), rgba(36,89,179,0) 70%); }
+.cover .kicker { color: #f0b48a; }
+.cover h1 { font-size: 62px; font-weight: 800; line-height: 1.04; margin: 22px 0 22px; max-width: 980px; position: relative; z-index: 1; }
+.cover .sub { font-size: 23px; color: #c9d3e3; max-width: 940px; position: relative; z-index: 1; }
+.cover .meta { margin-top: auto; display: flex; gap: 14px; position: relative; z-index: 1; }
+.pill { border: 1px solid rgba(255,255,255,.3); border-radius: 30px; padding: 7px 18px; font-size: 16px; color: #e8edf5; }
+.bs { display: grid; grid-template-columns: 210px 1fr 1fr; border-top: 2px solid var(--ink); }
+.bs > div { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.bs .h { font: 600 13px "IBM Plex Sans"; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 10px; }
+.bs .k { font-weight: 600; }
+.bs.tight > div { padding: 8px 16px 8px 0; font-size: 17px; }
+.bs .now { color: var(--ink); } .bs .was { color: var(--ink2); }
+.tag { display: inline-block; font: 600 13px "IBM Plex Sans"; border-radius: 4px; padding: 1px 7px; margin-right: 6px; }
+.tag.g { background: var(--green-soft); color: var(--green); } .tag.r { background: var(--red-soft); color: var(--red); } .tag.b { background: var(--blue-soft); color: var(--blue); }
+table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+th { text-align: left; font: 600 12.5px "IBM Plex Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 6px 12px 6px 0; }
+td { border-bottom: 1px solid var(--line); padding: 7px 12px 7px 0; vertical-align: top; }
+td.d { white-space: nowrap; font-weight: 600; width: 78px; }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; font-size: 17.5px; }
+.box.r { border-left: 5px solid var(--red); } .box.g { border-left: 5px solid var(--green); } .box.b { border-left: 5px solid var(--blue); }
+.big { font: 800 44px "Manrope"; line-height: 1; margin-bottom: 6px; }
+.big.r { color: var(--red); } .big.g { color: var(--green); } .big.b { color: var(--blue); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; }
+.grid2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 10px; }
+table.sm { font-size: 15px; } table.sm td { padding: 5px 10px 5px 0; }
+table.lg { font-size: 20px; margin-top: 10px; } table.lg td { padding: 13px 16px 13px 0; } table.lg th { font-size: 13.5px; }
+.bs.tight { grid-template-columns: 250px 270px 1fr; } .bs.tight > div { font-size: 18px; padding: 10px 16px 10px 0; }
+</style>
+</head><body>
+<section class="slide cover">
+  <div class="kicker">forexmodel · еженедельный отчёт № 12</div>
+  <h1>«Обвал + модель» торгует на деньги. Смесь моделей дала нового кандидата на бумагу</h1>
+  <div class="sub">H105 на счёте с 18.12. H106: в связке с трендом и волатильностью лучшей оказалась простая линейная модель. Платный канал: счёт автора растёт, но сделки из постов этого не дают.</div>
+  <div class="meta"><span class="pill">15.12 – 22.12.2026</span><span class="pill">счёт 15 000 ₽ + 10 000 ₽ на H105</span><span class="pill">план созвона 14.12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">итог недели</div>
+  <h2>Было → стало</h2>
+  <div class="bs tight"><div class="h"></div><div class="h">было 14.12</div><div class="h">стало 22.12</div><div class="k">H105, обвал + модель</div><div class="was">на бумаге с 10.12</div><div class="now"><span class="tag g">на деньгах</span>с 18.12, отдельный бюджет 10 тыс. ₽; первая сделка на счёте: SBER −0.41 %</div><div class="k">H106, волатильность × направление</div><div class="was">карточка ждала ответов</div><div class="now"><span class="tag b">кандидат</span>сама идея — нет; с трендом линейная модель даёт PF 1.67 на 2024–2026</div><div class="k">Новые данные в H105</div><div class="was">фильтр на 2 группах признаков</div><div class="now"><span class="tag r">не берём</span>PF сделок 1.65 → 1.97, но итог счёта не вырос; фильтр оставили прежним</div><div class="k">Платный канал</div><div class="was">238 сделок до августа, PF 0.83</div><div class="now"><span class="tag r">нет</span>весь год, 354 сделки: PF 0.87 с учётом размера, 0.74 со входом на 5 минут позже</div><div class="k">H109, откат импульса</div><div class="was">новая гипотеза</div><div class="now"><span class="tag r">нет</span>в двух частях из трёх; выжил один признак — всплеск объёма за 5 минут</div><div class="k">H108, Газпромбанк</div><div class="was">список 110 идей</div><div class="now"><span class="tag r">нет</span>плюс держится на 2023 годе, дальше около нуля</div><div class="k">H74, разметка фигур</div><div class="was">ждала оценки</div><div class="now"><span class="tag r">нет</span>фигурой признали 28 % примеров при пороге 80&nbsp;%</div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>1</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">план созвона 14.12</div>
+  <h2>Что из плана сделано</h2>
+  <table class="lg"><tr><th>задача</th><th>кто</th><th>статус</th></tr><tr><td>H105 в прод на деньги, отдельный слот</td><td>Денис</td><td><span class="tag g">сделано</span>18.12: слот 5 тыс. ₽, бюджет до 10 тыс. ₽, стоп 4 %</td></tr><tr><td>Совместить модель направления и модель волатильности</td><td>Денис</td><td><span class="tag g">сделано</span>H106 посчитана 22.12, добавлены новые данные и смесь трёх моделей</td></tr><tr><td>Результаты по каждой фигуре и бумаге</td><td>Денис</td><td><span class="tag g">сделано</span>три страницы со сделками: H74, H95, H109</td></tr><tr><td>Газпромбанк — проверка</td><td>Тимур</td><td><span class="tag g">сделано</span>H108 посчитана 16.12 по плану Тимура: нет</td></tr><tr><td>Разметка фигур и уровней</td><td>Тимур, Тагир</td><td><span class="tag b">ждём</span>общее правило «что считаем уровнем»</td></tr><tr><td>Пробой с большим плечом</td><td>Тимур</td><td><span class="tag b">ждём</span>описание правила для H107</td></tr><tr><td>Доступ к CME (опционы)</td><td>Тимур</td><td><span class="tag b">ждём</span>доску опционов Мосбиржи пишем каждый час</td></tr></table>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H105 · на счёте</div>
+  <h2>Первые дни: одна сделка на деньгах, 11 отказов модели</h2>
+  <div class="cols"><div><table class="lg"><tr><th>вход</th><th>бумага</th><th>выход</th><th>итог</th><th>деньги</th></tr><tr><td>17.12</td><td>TATN</td><td>цель</td><td><b>+0.89 %</b></td><td>бумага</td></tr><tr><td>17.12</td><td>NLMK</td><td>закрытие дня</td><td>+0.10 %</td><td>бумага</td></tr><tr><td>21.12</td><td>SBER, 18 шт.</td><td>закрытие дня</td><td><b>−0.41 %</b></td><td>≈ −20 ₽</td></tr></table><p class="note" style="margin-top:14px">SBER купили сами: вход 268.49, продажа в 23:40 по 267.38. Стоп 257.57 не понадобился.</p><img class="chart" style="margin-top:12px" src="h105_history.png"></div><div>
+<div class="box b"><b>Как работает.</b> Бумага падает больше чем на дневной ATR, модель решает, входить ли. Прогноз ниже 0.68 — пропуск. Ниже порога было 11 сигналов.</div>
+<div class="box g" style="margin-top:14px"><b>Что проверено на деньгах.</b> Покупка, продажа в конце дня и запись в журнал прошли без ручных действий.</div>
+<div class="box" style="margin-top:14px"><b>Судить рано.</b> По истории за месяц выходит около 10 сделок, первую оценку делаем после 30. На графике — слот 5 000 ₽: за 35 месяцев 370 сделок и +4 594 ₽, просадка 544 ₽.</div></div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H105 · новые данные</div>
+  <h2>Боевой фильтр не меняем: счёт с добавками не вырос</h2>
+  <p class="lead">Добавляли объём и ход последних минут, фон рынка (RVI, ОФЗ, юань, золото) и прогнозы моделей H106.</p>
+  <img class="chart" src="h105_mix.png">
+  <div class="cols" style="margin-top:12px"><div class="box r"><b>Критерий не прошёл ни один набор.</b> Объём поднимает PF сделок с 1.65 до 1.97, но случайные признаки дают до 1.94. Итог счёта ниже, просадка больше: 749 против 544 ₽.</div>
+  <div class="box g"><b>Находка.</b> Когда модель согласна и объём за 5 минут в 11 раз выше обычного, PF 2.57, и все три года выше 2. Таких сделок 129. Идея: брать в них больший размер.</div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H106 · смесь моделей</div>
+  <h2>Модель помогает только вместе с трендом и сильным ходом</h2>
+  <p class="lead">19 акций, 2021–2026. Покупаем, когда модель волатильности ждёт сильного хода, цена выше средних, а модель направления уверена в росте.</p><div style="display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:end"><img class="chart" src="h106_pf.png"><img class="chart" src="h106_years.png"></div>
+<div class="cols" style="margin-top:12px"><div class="note"><b>Слева</b> — PF отбора на 24 часа, стоп 4 %. <b>Справа</b> — линейная модель по годам. Сдвинутый во времени сигнал ни разу из 200 её не догнал.</div>
+<div class="note"><b>Осторожно:</b> линейную модель выделили, уже увидев проверку; на 2021–2023 она не лучше смеси. В 2023 году сделок нет вовсе. Поэтому сначала бумага.</div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">платный канал · приросты</div>
+  <h2>Счёт автора растёт, а сделки из постов — нет</h2>
+  <img class="chart" src="channel_account.png">
+<div class="cols" style="margin-top:10px"><div class="note">Синее — снимки счёта у брокера. Серое и оранжевое — все сделки из постов тем же размером. На двух отрезках счёт вырос на <b>2.9 млн ₽</b>, сделки из постов дали <b>−1.1 млн ₽</b>.</div>
+<div class="note">Падения счёта посты повторяют, а рост — нет. Похоже, зарабатывает он на том, чего в постах нет. Пополнения после августа по снимкам не проверить. За первый год больше половины дохода — дивиденды: 1.79 из 3.29 млн ₽.</div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">платный канал · что достаётся подписчику</div>
+  <h2>Год с теми же размерами: −2.1 млн ₽, в плюсе только шорты</h2>
+  <div style="display:grid;grid-template-columns:1.42fr 1fr;gap:22px;align-items:end"><img class="chart" src="channel_months.png"><img class="chart" src="channel_sides.png"></div>
+<div class="cols" style="margin-top:12px"><div class="box r"><b>Следовать — нет.</b> Весь год: автор −0.95 млн ₽, подписчик −2.08 млн ₽. Половина случайных входов в те же бумаги не хуже подписчика.</div>
+<div class="box"><b>Шорты</b> у подписчика +0.6 млн ₽, но 11 % случайных наборов не хуже, а без двух лучших сделок остаётся +0.18 млн ₽. Для решения этого мало.</div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H109 · откат импульса</div>
+  <h2>Угадать продолжение хода модель не может</h2>
+  <img class="chart" src="h109_model.png">
+<div class="cols" style="margin-top:10px"><div class="note"><b>Внутри модели</b> (вопрос Тимура). Продолжений 47 %, откатов 53 %. Когда модель уверена на 60 % и больше, ход продолжается в 48.6 % случаев: уверенность ничего не значит.</div>
+<div class="note"><b>Что выжило.</b> Покупать обвал, если объём последних 5 минут не меньше 11 обычных: PF 1.63 против 0.98 без правила, 6 лет из 6 в плюсе. Этот признак проверили и в H105.</div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H108 и цена стакана</div>
+  <h2>Газпромбанк — нет; стакан покупать рано</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:26px"><div><img class="chart" src="h108_years.png"><p class="note" style="margin-top:10px">106 идей с истёкшим сроком 60 дней. Случайный день входа в ту же бумагу не хуже в 20 % наборов. Срок выхода и стоп в постах не указаны.</p></div><div><table class="sm"><tr><th>данные Мосбиржи</th><th>цена, без НДС</th></tr><tr><td>Algopack, полный набор</td><td>50 000 ₽ в месяц</td></tr><tr><td>Все заявки, одна бумага</td><td>4 500 ₽ за месяц данных</td></tr><tr><td>Все заявки, весь рынок</td><td>15 000 ₽ за месяц данных</td></tr><tr><td>Сделки и лучшие цены, весь рынок</td><td><b>4 500 ₽</b> за месяц данных</td></tr></table><div class="box b" style="margin-top:14px">Истории стакана в moexalgo нет, только сводные показатели. Подписку не берём. Если найдётся правило продолжения, хватит одного месяца за 4&nbsp;500&nbsp;₽.</div></div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">H74, H95, H109 · страницы со сделками</div>
+  <h2>Каждую фигуру и сделку теперь видно на графике</h2>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:26px;margin-top:8px"><img class="chart" style="border:1px solid var(--line)" src="page_h95.png"><div>
+  <div class="box r"><b>H95, 2026 год.</b> 834 сделки, PF 1.02 при пороге 1.2. Вывод «нет» остаётся. Лучше других нисходящий треугольник (PF 1.86, 52 сделки) и медвежий флаг (1.34, 87), но это один год.</div>
+  <div class="box b" style="margin-top:14px"><b>H74.</b> Все 762 фигуры, 202 из них оценены вручную. Признанные человеком растут за 72 часа на 1&nbsp;%, непризнанные снижаются на 0.3 %.</div>
+  <div class="box g" style="margin-top:14px"><b>H109.</b> 466 покупок после обвала. С правилом объёма PF 1.63, без него 0.71.</div>
+  <p class="note" style="margin-top:14px">Страницы открываются двойным щелчком, без интернета. Есть отбор по бумаге, фигуре и году.</p></div></div>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">ждём</div>
+  <h2>Что нужно от Тимура</h2>
+  <table class="lg"><tr><th>гипотеза</th><th>вопрос</th></tr><tr><td>H109, итерация 2</td><td>Выходить только по правилу отката или ещё и по стопу 4 %? Плечо до 13× или выше? Если правило найдётся — это отдельная стратегия или фильтр?</td></tr><tr><td>H74</td><td>Посмотреть страницу с фигурами: какие ужесточать, какие убрать</td></tr><tr><td>H95</td><td>Посмотреть сделки 2026 года: есть ли фигура, ради которой стоит продолжать</td></tr><tr><td>H106</td><td>Согласен ли поставить линейную модель на бумагу</td></tr><tr><td>H107</td><td>Описание правила пробоя: какой максимум, где вход и выход</td></tr><tr><td>Уровни</td><td>Общее правило «что считаем уровнем»</td></tr></table>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">план</div>
+  <h2>Неделя 22–28.12</h2>
+  <table class="lg"><tr><th>задача</th><th>кто</th><th>готово, когда</th></tr><tr><td>H106 на бумагу: линейная модель, сильный ход, тренд</td><td>Денис, после «да»</td><td>сигналы идут в чат, пороги записаны заранее</td></tr><tr><td>H105 на деньгах — наблюдать, ничего не менять</td><td>Денис</td><td>журнал сходится со счётом каждый день</td></tr><tr><td>H109: выход по правилу отката и плечо</td><td>Денис</td><td>после трёх ответов Тимура</td></tr><tr><td>Модель направления с другой целью (идея созвона 21.12)</td><td>Денис, Тимур</td><td>карточка в банке: что именно предсказываем</td></tr><tr><td>Просмотр страниц H74, H95, H109</td><td>Тимур</td><td>по каждой фигуре: оставить, ужесточить, убрать</td></tr><tr><td>H107, уровни, доступ к CME</td><td>Тимур</td><td>описание в карточке банка</td></tr><tr><td>Место на сервере: свободно около 2 ГБ</td><td>Денис</td><td>решить, что ещё переносим на Диск</td></tr></table>
+  <div class="foot"><span>Отчёт № 12 · 15.12–22.12.2026</span><span>12</span></div>
+</section>
+
+</body></html>
