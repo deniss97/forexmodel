@@ -53,6 +53,7 @@ REMOTE = "yadisk:forexmodel/лента ISS"
 ISS = "https://iss.moex.com/iss/engines/stock/markets/shares/boards/{board}/securities/{secid}/trades.json"
 COLS = ["TRADENO", "TRADEDATE", "TRADETIME", "PRICE", "QUANTITY", "BUYSELL", "TRADINGSESSION", "TRADE_SESSION_DATE"]
 PAGE = 5000
+SILENT_FROM_HOUR = 12  # с этого часа (МСК) бумага без сделок за день, когда другие торгуются, — сбой, уведомление
 # 19 бумаг контура (S42 — SBER, GAZP, LKOH; S46 / S48 — 16 бумаг индекса) + MOEX, MTSS из первых выгрузок
 SECIDS = ["SBER", "GAZP", "LKOH", "TATN", "NVTK", "GMKN", "ROSN", "VTBR", "PLZL", "SNGSP", "IRAO", "CHMF", "NLMK",
           "MAGN", "RTKM", "TRNFP", "AFLT", "ALRS", "AFKS", "MOEX", "MTSS"]
@@ -91,6 +92,13 @@ def fetch(secid: str, board: str = "TQBR", after: int | None = None) -> pd.DataF
             start += len(df)
         time.sleep(0.2)
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=COLS)
+
+
+def newest_tradeno(secid: str, board: str = "TQBR") -> int | None:
+    """Номер самой свежей сделки по бумаге на бирже; None — сделок сегодня нет."""
+    q = "?iss.meta=off&iss.only=trades&limit=1&reversed=1&trades.columns=TRADENO"
+    data = get(ISS.format(board=board, secid=secid) + q)["trades"]["data"]
+    return int(data[0][0]) if data else None
 
 
 def aggregate(day: pd.DataFrame) -> dict:
@@ -159,10 +167,19 @@ def migrate_hot(secid: str, manifest: dict) -> None:
 
 
 def collect(secid: str, manifest: dict, board: str = "TQBR") -> int:
-    """Новые сделки по номеру → по куску на каждый календарный день в очередь отправки."""
+    """Новые сделки по номеру → по куску на каждый календарный день в очередь отправки.
+
+    Номер в учёте больше самого свежего на бирже — он испорчен (11.12 и 15.12 при полном диске склеились строки, и по
+    10 бумагам лента молча стояла до 25.12): сбрасываем его и берём текущий день заново."""
     migrate_hot(secid, manifest)
     after = manifest.get(secid, {}).get("_last_tradeno") or None
     new = fetch(secid, board, after)
+    if after is not None and new.empty:
+        newest = newest_tradeno(secid, board)
+        if newest is not None and newest < after:
+            print(f"[учёт] {secid}: номер последней сделки {after} больше биржевого {newest} — беру день заново", flush=True)
+            manifest[secid]["_last_tradeno"] = after = None
+            new = fetch(secid, board)
     if after is not None and not new.empty:
         new = new[new["TRADENO"] > after]
     if new.empty:
@@ -227,6 +244,15 @@ def days_to_finish(manifest: dict, now_msk: pd.Timestamp) -> list[tuple[str, str
     return sorted(out)
 
 
+def silent_secids(secids: list[str], manifest: dict, now_msk: pd.Timestamp) -> list[str]:
+    """Бумаги без единой сделки за сегодня, хотя по другим сделки идут (с 12:00 по Москве; торгов нет — пусто)."""
+    if now_msk.hour < SILENT_FROM_HOUR:
+        return []
+    today = now_msk.strftime("%Y-%m-%d")
+    alive = {s for s in secids if today in manifest.get(s, {}).get("_open", [])}
+    return [s for s in secids if s not in alive] if alive else []
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("secids", nargs="*", default=SECIDS)
@@ -242,6 +268,9 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001
             errors.append(f"{s}: сбор — {str(e)[:150]}")
     print("[сбор] " + (", ".join(f"{k} +{v}" for k, v in got.items() if v) or "новых сделок нет"), flush=True)
+    silent = silent_secids([s.upper() for s in a.secids], manifest, pd.Timestamp.now(tz="Europe/Moscow"))
+    if silent:
+        errors.append(f"сегодня ни одной сделки, хотя другие бумаги идут: {', '.join(silent)}")
     if not a.no_upload:
         try:
             push_spool()
