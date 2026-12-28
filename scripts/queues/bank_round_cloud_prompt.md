@@ -5,7 +5,10 @@
 Банк гипотез — артефакт https://claude.ai/artifact/QkKUwLx2zAQ8X5CZypbU6f, его база — инструмент ArtifactData
 (схему загрузи через ToolSearch «select:ArtifactData»). Коллекция `hypotheses`, документ = код (H01…): title, text,
 criterion, status (new/work/yes/no/hold/ask), result, how, seed (зерно — полезное наблюдение), link, exps[], area, kind,
-source, plan, updatedAt; итерации (с 25.11): iters[] — архив прошлых итераций {n, at, status, ask, plan, result, how,
+source, plan, updatedAt; ветка (с 28.12.2026): parent — код родителя (пусто — начало ветки), change — что изменили по
+сравнению с родителем (одно изменение), delta — «было → стало. Мерка: счёт и период», decision — решение и почему,
+variants[] — вариации без своей карточки {code, title, state: on/yes/weak/no/work/wait, parent, change, delta, decision};
+записывая итог, заполни delta и decision, пустые parent и change — тоже, чужие значения не затирай; итерации (с 25.11): iters[] — архив прошлых итераций {n, at, status, ask, plan, result, how,
 seed}, iterNote — уточнение автора к текущей итерации, iterAt.
 Имя задания: код гипотезы, если iters пуст; иначе код + "." + (длина iters + 1) — например H94.2. Файлы в bank_sync/
 (results, applied, queue) называются по имени задания; итог H94.2 записывается в документ H94.

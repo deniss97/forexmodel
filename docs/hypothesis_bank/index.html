@@ -450,7 +450,9 @@ label.f input.title { font-weight: 600; font-size: 15px; }
   const STATUSES = { new: "новая", work: "в работе", yes: "подтвердилась", no: "не подтвердилась", hold: "отложена", ask: "уточнить" };
   const OPEN = ["new", "work", "ask", "hold"];
   const DIMS = [["i", "В", "влияние"], ["c", "У", "уверенность"], ["e", "С", "стоимость (5 — дёшево)"]];
-  const LIM = { title: 160, text: 20000, source: 120, criterion: 1000, result: 4000, link: 400, how: 8000, seed: 2000, plan: 12000, q: 1000, a: 3000, note: 3000, iter: 3000 };
+  const LIM = { title: 160, text: 20000, source: 120, criterion: 1000, result: 4000, link: 400, how: 8000, seed: 2000, parent: 40, change: 400, delta: 400, decision: 600, plan: 12000, q: 1000, a: 3000, note: 3000, iter: 3000 };
+  // состояние вариации внутри карточки (вариации без своего номера в банке: R1, N1, «H105 · чистая»)
+  const VSTATE = { on: "на счёте", yes: "принято", weak: "слабее нужного", no: "тупик", work: "в работе", wait: "ждёт" };
   const PSTATE = { wait: "план ждёт подтверждения", ok: "план подтверждён", fix: "план: нужны правки" };
   const FILE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml",
     mp4: "video/mp4", webm: "video/webm", pdf: "application/pdf", csv: "text/csv", md: "text/markdown", markdown: "text/markdown",
@@ -515,8 +517,12 @@ label.f input.title { font-weight: 600; font-size: 15px; }
       okBy: safeId(d.plan.okBy), okAt: str(d.plan.okAt, 40), note: str(d.plan.note, LIM.note), noteBy: safeId(d.plan.noteBy) } : null;
     const iters = Array.isArray(d.iters) ? d.iters.filter((x) => x && typeof x === "object").slice(0, 30).map((x, i) => ({
       n: Number.isFinite(Number(x.n)) ? Number(x.n) : i + 1, at: str(x.at, 40), by: safeId(x.by), status: STATUSES[x.status] ? x.status : "",
-      ask: str(x.ask, LIM.iter), plan: str(x.plan, LIM.plan), result: str(x.result, LIM.result), how: str(x.how, LIM.how), seed: str(x.seed, LIM.seed) })) : [];
+      ask: str(x.ask, LIM.iter), plan: str(x.plan, LIM.plan), result: str(x.result, LIM.result), how: str(x.how, LIM.how), seed: str(x.seed, LIM.seed), delta: str(x.delta, LIM.delta), decision: str(x.decision, LIM.decision) })) : [];
+    const variants = Array.isArray(d.variants) ? d.variants.filter((x) => x && typeof x === "object" && str(x.code, LIM.parent)).slice(0, 60).map((x) => ({
+      code: str(x.code, LIM.parent), title: str(x.title, LIM.title), state: VSTATE[x.state] ? x.state : "", parent: str(x.parent, LIM.parent),
+      change: str(x.change, LIM.change), delta: str(x.delta, LIM.delta), decision: str(x.decision, LIM.decision) })) : [];
     return {
+      parent: str(d.parent, LIM.parent), change: str(d.change, LIM.change), delta: str(d.delta, LIM.delta), decision: str(d.decision, LIM.decision), variants,
       iters, iterNote: str(d.iterNote, LIM.iter), iterAt: str(d.iterAt, 40), iterBy: safeId(d.iterBy),
       plan: pl, how: str(d.how, LIM.how), seed: str(d.seed, LIM.seed),
       code: id, num, votes, draft: dr && dr.i && dr.c && dr.e ? dr : null,
@@ -658,6 +664,8 @@ label.f input.title { font-weight: 600; font-size: 15px; }
     const past = h.iters.map((x) => `<details><summary>Итерация ${x.n}${x.status ? " — " + esc(STATUSES[x.status]) : ""}${x.at ? ` · закрыта ${esc(when(x.at))}` : ""}</summary>
       <div class="it-body">${x.ask ? `<div><span class="eyebrow">уточнение</span><pre>${esc(x.ask)}</pre></div>` : ""}
         ${x.result ? `<div><span class="eyebrow">вывод</span><pre>${esc(x.result)}</pre></div>` : ""}
+        ${x.delta ? `<div><span class="eyebrow">было и стало</span><pre>${esc(x.delta)}</pre></div>` : ""}
+        ${x.decision ? `<div><span class="eyebrow">решение</span><pre>${esc(x.decision)}</pre></div>` : ""}
         ${x.how ? `<div><span class="eyebrow">как проверяли</span><pre>${esc(x.how)}</pre></div>` : ""}
         ${x.plan ? `<div><span class="eyebrow">план</span><pre>${esc(x.plan)}</pre></div>` : ""}</div></details>`).join("");
     const can = !ro && h.plan && h.plan.state === "ok" && (h.result.trim() || ["yes", "no", "hold"].includes(h.status));
@@ -672,7 +680,7 @@ label.f input.title { font-weight: 600; font-size: 15px; }
     const ask = (readEditor(ed).iterask || "").trim();
     if (!ask) { toast("Напишите уточнение — что изменить в новой итерации."); return; }
     const now = new Date().toISOString();
-    const arch = { n: iterNo(h), at: now, by: me.id || null, status: h.status, ask: h.iterNote, plan: h.plan.text, result: h.result, how: h.how, seed: h.seed };
+    const arch = { n: iterNo(h), at: now, by: me.id || null, status: h.status, ask: h.iterNote, plan: h.plan.text, result: h.result, how: h.how, seed: h.seed, delta: h.delta, decision: h.decision };
     await write(() => col.doc(code).update({ iters: [...h.iters, arch], iterNote: ask, iterAt: now, iterBy: me.id || null, plan: null,
       status: "work", result: "", how: "", updatedAt: now, ...(me.id ? { updatedBy: me.id } : {}) }),
       `Итерация ${iterNo(h) + 1} добавлена — Claude напишет новый план`);
@@ -717,6 +725,22 @@ label.f input.title { font-weight: 600; font-size: 15px; }
       state === "ok" ? "План подтверждён — Claude может считать" : state === "fix" ? "Отправлено на правку" : "Ответы сохранены");
   }
 
+  // ветка: от какой гипотезы отошла, что изменили, что вышло, что решили
+  const branchCodes = () => [...docs.values()].flatMap((x) => [[x.code, titleOf(x)], ...x.variants.map((v) => [v.code, v.title])]);
+  function branchHTML(h, ro) {
+    const r = ro ? "readonly" : "";
+    const kids = [...docs.values()].filter((x) => x.parent === h.code).sort((a, b) => a.num - b.num);
+    return `<div class="block"><div class="block-head"><span class="eyebrow">ветка</span></div>
+      <label class="f">Родитель — от какой гипотезы отошла<input data-f="parent" list="branch-codes" maxlength="${LIM.parent}" ${r} value="${esc(h.parent)}" placeholder="номер, например H96; пусто — начало ветки"></label>
+      <datalist id="branch-codes">${branchCodes().filter(([c]) => c !== h.code).map(([c, t]) => `<option value="${esc(c)}">${esc(t)}</option>`).join("")}</datalist>
+      <label class="f">Что изменили по сравнению с родителем<input data-f="change" maxlength="${LIM.change}" ${r} value="${esc(h.change)}" placeholder="одно изменение, одной фразой"></label>
+      <label class="f">Было и стало<textarea class="grow" data-f="delta" maxlength="${LIM.delta}" ${r} placeholder="1 246 ₽ → 1 209 ₽. Мерка: счёт 15 тыс. ₽, 2024–2026">${esc(h.delta)}</textarea></label>
+      <label class="f">Решение<textarea class="grow" data-f="decision" maxlength="${LIM.decision}" ${r} placeholder="стало основой, тупик или ждём — и почему">${esc(h.decision)}</textarea></label>
+      ${kids.length ? `<span class="hint">От неё отошли: ${kids.map((x) => `${esc(x.code)} «${esc(titleOf(x))}»`).join(", ")}</span>` : ""}
+      ${h.variants.map((v) => `<details><summary>${esc(v.code)}. ${esc(v.title)}${v.state ? " — " + VSTATE[v.state] : ""}</summary>
+        <div class="it-body">${[["родитель", v.parent], ["что изменили", v.change], ["было и стало", v.delta], ["решение", v.decision]].filter((x) => x[1]).map(([k, t]) => `<div><span class="eyebrow">${k}</span><pre>${esc(t)}</pre></div>`).join("")}</div></details>`).join("")}</div>`;
+  }
+
   function editorHTML(h) {
     const ro = canWrite === false;
     const mine = me.id ? h.votes[me.id] : null;
@@ -742,6 +766,7 @@ label.f input.title { font-weight: 600; font-size: 15px; }
             <label class="f">Другая ссылка (документ, если эксперимента в журнале нет)<input data-f="link" maxlength="${LIM.link}" ${r} value="${esc(h.link)}" placeholder="https://github.com/…"></label>
             ${/^https:\/\//.test(h.link) ? `<a href="${esc(h.link)}" target="_blank" rel="noopener" class="hint">открыть ссылку</a>` : ""}
           </div>
+          ${branchHTML(h, ro)}
           ${itersHTML(h, ro)}
         </div>
         <div class="col">
@@ -840,8 +865,15 @@ label.f input.title { font-weight: 600; font-size: 15px; }
     const h = docs.get(code); if (!h) return;
     const v = readEditor(ed);
     if (!v.title && !h.title && !v.text) { toast("Нужно название или описание."); return; }
+    if (v.parent !== h.parent && v.parent) {
+      const known = branchCodes().find(([c]) => c.toLowerCase() === v.parent.toLowerCase());
+      if (!known) { toast(`Родителя ${v.parent} в банке нет. Укажите номер гипотезы, например H96.`); return; }
+      v.parent = known[0];
+      const up = (c) => docs.get(c)?.parent || [...docs.values()].flatMap((x) => x.variants).find((x) => x.code === c)?.parent || "";
+      for (let c = v.parent, n = 0; c && n < 50; c = up(c), n++) if (c === code) { toast(`${v.parent} сама отошла от ${code}: родителем быть не может.`); return; }
+    }
     const patch = {};
-    for (const k of ["title", "text", "criterion", "result", "how", "seed", "link", "status", "kind", "source", "area"]) if ((h[k] || "") !== v[k]) patch[k] = v[k];
+    for (const k of ["title", "text", "criterion", "result", "how", "seed", "link", "status", "kind", "source", "area", "parent", "change", "delta", "decision"]) if ((h[k] || "") !== v[k]) patch[k] = v[k];
     const auto = new Set(J.byHyp[code] || []);
     const exps = parseExps(v.exps).filter((x) => !auto.has(x));
     if (exps.join() !== h.exps.filter((x) => !auto.has(x)).join()) patch.exps = exps;
